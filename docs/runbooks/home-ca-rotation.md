@@ -10,6 +10,7 @@ Initial generation is documented in
 [cert-manager CA secret](../COLD-START.md#cert-manager-ca-secret).
 
 [harmonia]: harmonia-key-rotation.md
+[pqc]: ../DESIGN-DECISIONS.md#post-quantum-key-exchange
 
 ## Trust + signing footprint
 
@@ -69,6 +70,11 @@ Initial generation is documented in
    `nameConstraints=permitted;DNS:.home.arpa` to scope the CA. Skip
    this rotation to keep the variable count down; it's a deliberate
    forward-looking note.
+
+   _Post-quantum:_ keep P-256 until cert-manager can issue a hybrid
+   or ML-DSA root that clients accept. This CA signs certificates; it
+   does not encrypt traffic. Do not step back to RSA-3072. See
+   [Post-quantum key exchange][pqc].
 
 1. Track the new private key with git-secret and hide it:
 

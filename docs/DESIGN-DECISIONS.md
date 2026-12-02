@@ -213,6 +213,93 @@ deploy-from-trusted-host model (also subsumes this).
 
 ---
 
+## Post-Quantum Key Exchange
+
+**Date:** Dec 2026 | **Status:** Active | **Last reviewed:** Dec 2026
+
+**Problem:** skaia terminates SSH and HTTPS on the public internet. On
+2 Dec 2026 the NSA told National Security System operators to
+accelerate the move to CNSA 2.0. The same day, ONCD, NSA, and CISA
+said recent frontier-model findings do not present an immediate,
+widespread break of cryptography in use. The question is what, if
+anything, to change here.
+
+**Decision:** Change nothing in the NixOS config. Keep OpenSSH and
+nginx on the upstream defaults, which already negotiate hybrid
+post-quantum key exchange. Do not set `KexAlgorithms` or
+`ssl_ecdh_curve`. Revisit Teleport's SSH proxy and the home CA when
+the software can actually speak a hybrid or ML-DSA.
+
+**Why:** Harvest-now, decrypt-later depends on the key exchange, not
+on certificate or host-key signatures. AES and ChaCha20 are not the
+algorithms this transition replaces. CNSA 2.0's next hard date
+(1 Jan 2027) is a procurement rule for new National Security Systems,
+not a defect notice for this network.
+
+Checked on skaia, 2 Dec 2026, against the flake lock of 9 Nov 2026
+(OpenSSH 10.6p1, OpenSSL 3.5.9):
+
+- `ssh -G localhost` offers `mlkem768x25519-sha256` first, then
+  `sntrup761x25519-sha512`. `diffie-hellman-group1-sha1` is still in
+  `ssh -Q kex` and is not in the offer list. `ssh -Q kex | head` is
+  the wrong check.
+- `openssl s_client -connect valueof.info:443 -groups X25519MLKEM768`
+  negotiated `X25519MLKEM768` and `TLS_AES_256_GCM_SHA384`.
+- `nginx` is not on a login `PATH`. The handshake is the check that
+  matters. Forcing the group proves the server accepts it. Preference
+  comes from OpenSSL 3.5's default group list, which this config does
+  not override.
+
+**Gaps, left as gaps:**
+
+- Teleport 18's SSH proxy (TCP 3023) uses Go's classical key-exchange
+  list. Teleport rejects a `kex_algos` value that
+  `golang.org/x/crypto/ssh` does not implement, and that list has no
+  hybrid. The web UI on 443 is covered by nginx. Traffic that has to
+  stay confidential against a later decryption should use OpenSSH on
+  port 22 until Teleport ships a hybrid.
+- `home-ca` is ECDSA P-256. It signs certificates. It does not encrypt
+  sessions, so a future quantum computer does not unlock old traffic
+  through it. cert-manager cannot yet issue a hybrid or ML-DSA root
+  that clients will accept. The next rotation should check again
+  before minting another five-year P-256. RSA-3072, mentioned by NSA
+  as a stopgap where post-quantum is unavailable, would be a step
+  backward from this CA.
+- age (SOPS) and git-secret (GPG) have no stable hybrid recipient. Do
+  not hand-roll one. Those ciphertexts are a harvest target only for
+  someone who already has them.
+
+**Do not:**
+
+- Add OpenSSH `ssh-mldsa44-ed25519` host keys until every client is on
+  OpenSSH 10.6. That changes authentication, not confidentiality of
+  recorded sessions, and ML-DSA-44 is smaller than CNSA's ML-DSA-87.
+- Deploy quantum key distribution. NSA does not accept it for this
+  purpose.
+- Pin an explicit curve or key-exchange list from an older hardening
+  guide. That is how a default hybrid gets turned off.
+
+**Trade-offs:**
+
+- Public SSH and HTTPS get hybrid key exchange with no local policy
+  to drift away from upstream.
+- Teleport's raw SSH and tunnel listeners stay classically keyed
+  until upstream grows a hybrid.
+- The home CA remains forgeable by a future cryptographically
+  relevant quantum computer. Recorded sessions do not depend on it.
+
+**Reconsider if:** Teleport ships a hybrid SSH key exchange,
+cert-manager can issue a hybrid or ML-DSA CA that our clients trust,
+age grows a hybrid recipient, or a named practical break of X25519 or
+ML-KEM-768 shows up.
+
+**In config:** `hosts/common/default.nix` and
+`hosts/server-common/default.nix` (`services.openssh`, no
+`KexAlgorithms`), `hosts/skaia/nginx.nix` (no `ssl_ecdh_curve`),
+`hosts/skaia/teleport.nix`, `docs/runbooks/home-ca-rotation.md`.
+
+---
+
 ## Adding New Decisions
 
 When documenting a new decision, include:
