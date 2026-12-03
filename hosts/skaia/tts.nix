@@ -5,6 +5,10 @@
 # - GPU-accelerated (RTX 4090) with automatic VRAM unloading after idle
 # - OpenAI-compatible API at tts.home.arpa
 #
+# The image is local. Build it with:
+#   docker build -t f5-tts:latest assets/f5-tts
+# See docs/COLD-START.md.
+#
 # Usage from LAN:
 #   curl http://tts.home.arpa/v1/audio/speech \
 #     -H "Content-Type: application/json" \
@@ -16,7 +20,7 @@
 #   - {name}.wav  - 5-15 second reference audio
 #   - {name}.txt  - exact transcript of the audio
 
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 let
   # TTS server script (runs inside container)
@@ -59,12 +63,11 @@ in
       TTS_VOICES_DIR = "/voices";
     };
 
-    # Run our server script instead of default Gradio app
-    # Install websockets for WebSocket endpoint support
+    # Run our server script instead of the default Gradio app.
+    # websockets is installed in the image.
     cmd = [
-      "bash"
-      "-c"
-      "pip install -q websockets && python3 /app/tts-server.py"
+      "python3"
+      "/app/tts-server.py"
     ];
 
     # Depend on voices being set up

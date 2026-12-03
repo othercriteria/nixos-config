@@ -142,7 +142,8 @@ Project documentation:
 
 - `.github/workflows/`: GitHub Actions CI workflows
   - `ci.yml`: Lint, build, and integration tests (self-hosted runner)
-- `assets/`: Static assets (certs, config snippets, scripts)
+- `assets/`: Static assets (certs, config snippets, scripts,
+  `f5-tts/` image build)
 - `private-assets/`: Private assets submodule (fonts, wallpapers)
 - `secrets/`: Encrypted secrets managed by git-secret. Notable entries:
   - `sops-age.key`: age private key for decrypting `gitops-veil/private/*.sops.yaml`
@@ -163,6 +164,7 @@ Project documentation:
 - `Makefile`: Automation for common tasks
   - `apply-host HOST=x`: Apply config (hostname check, then nh os switch)
   - `build-host HOST=x`: Build without applying (nh os build)
+  - `postgres-package HOST=x`: Print that host's PostgreSQL package path
   - `reveal-secrets`: Decrypt git-secret files
   - `check-unbound`: Validate Unbound DNS config
   - `test`: Run all integration tests

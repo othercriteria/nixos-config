@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 
 let
   forgejoHost = "forgejo.home.arpa";
@@ -54,6 +49,9 @@ in
     # the built-in Forgejo module create and own the database declaratively.
     postgresql = {
       enable = true;
+      # stateVersion 23.05 would select postgresql_14, which nixpkgs
+      # removed. The cluster is PostgreSQL 15. Keep the pin.
+      package = pkgs.postgresql_15;
     };
 
     forgejo = {

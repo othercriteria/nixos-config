@@ -121,6 +121,9 @@ configuration for thermal management (e.g., fan control, sensor modules).
 - Add `# COLD START: Requires manual firmware/module setup for thermal
   management` where relevant.
 - See `hosts/skaia/thermal.nix` for example configuration and comments.
+  That file keeps the pwmconfig curves. `fancontrol` fills in the hwmon
+  index at start. The NCT6798 stays at `devices/platform/nct6775.656`;
+  its `hwmonN` number changes when other sensors probe first.
 
 ---
 
@@ -1827,6 +1830,31 @@ the deployment has settled.
 - `hosts/skaia/forgejo.nix` — Forgejo, PostgreSQL, ZFS-backed mounts
 - `hosts/skaia/nginx.nix` — LAN reverse proxy for `forgejo.home.arpa`
 - `hosts/skaia/unbound.nix` — DNS record for `forgejo.home.arpa`
+
+---
+
+## F5-TTS image on `skaia`
+
+**Context:** `docker-tts` runs the local image `f5-tts:latest`. Nix
+starts that container. It does not build the image, and the tag is
+not published. A new Docker dataset needs the image before the unit
+can start. The Dockerfile pins F5-TTS v1.2.0.
+
+**Step-by-step:**
+
+1. Build and tag the image from this checkout:
+
+   ```sh
+   docker build -t f5-tts:latest assets/f5-tts
+   ```
+
+1. Apply the host config. Activation starts `tts-setup-voices` and
+   `docker-tts`.
+
+**In config:**
+
+- `assets/f5-tts/Dockerfile` — image build
+- `hosts/skaia/tts.nix` — container, default voice, nginx vhost
 
 ---
 

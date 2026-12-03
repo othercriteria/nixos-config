@@ -72,6 +72,9 @@ Build without applying (useful for testing or cross-host builds):
 make build-host HOST=hive
 ```
 
+The closure is linked at `./result`. The running system is left
+unchanged; `make apply-host` is what activates it.
+
 ## Hosts
 
 | Host | Type | Purpose |

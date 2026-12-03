@@ -75,10 +75,21 @@
         echo "$tags" | xargs -r docker rmi -f || true
       fi
 
-      # Drop any other images unreferenced and older than 7 days. docker
-      # refuses to remove images still in use by containers, so this is safe.
-      echo "Pruning images unused for >168h..."
-      docker image prune -af --filter "until=168h" || true
+      # Other localhost:5000 tags are registry copies too. Remove the
+      # ones no container is using. docker rmi leaves an image a
+      # container still references. Images outside localhost:5000 stay:
+      # f5-tts:latest and the other service images have no container
+      # while their unit is stopped, and `docker image prune -a` deleted
+      # f5-tts after a week of that.
+      others=$(docker images --format '{{.Repository}}:{{.Tag}}' \
+        | awk '/^localhost:5000\// && !/^localhost:5000\/decapod:/' || true)
+      if [ -n "$others" ]; then
+        echo "Removing unused localhost:5000 images..."
+        echo "$others" | xargs -r docker rmi || true
+      fi
+
+      echo "Pruning dangling images..."
+      docker image prune -f || true
 
       # Build cache is unreferenced by definition once a build completes.
       echo "Pruning build cache..."

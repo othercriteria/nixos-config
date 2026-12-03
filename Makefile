@@ -22,7 +22,7 @@ ifeq ($(shell test -d "$(TMPDIR)" && echo yes || echo no),no)
   export TMPDIR := /tmp
 endif
 
-.PHONY: help check init-security scan-secrets check-all test test-observability demo rollback list-generations flake-update flake-restore apply-host sync-to-system reveal-secrets conceal init update add-private-assets add-gitops-veil snapshot-gitops check-unbound build-host check-unbound-built
+.PHONY: help check init-security scan-secrets check-all test test-observability demo rollback list-generations flake-update flake-restore apply-host sync-to-system reveal-secrets conceal init update add-private-assets add-gitops-veil snapshot-gitops check-unbound build-host postgres-package check-unbound-built
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -307,6 +307,16 @@ build-host: ## Build system closure for HOST without switching (nh os build)
 		echo "nh is not installed yet; using nixpkgs#nh for this build."; \
 		nix shell nixpkgs#nh -c nh os build . -H $(HOST); \
 	fi
+	@echo "Built $(HOST) -> ./result"
+	@echo "Running system unchanged. Activate with: make apply-host HOST=$(HOST)"
+
+postgres-package: ## Print HOST's PostgreSQL finalPackage path (no switch)
+	@if [ -z "$(HOST)" ]; then \
+		echo "Error: HOST variable not set. Usage: make postgres-package HOST=skaia"; \
+		exit 1; \
+	fi
+	@nix build --no-link --print-out-paths \
+	  '.#nixosConfigurations.$(HOST).config.services.postgresql.finalPackage'
 
 check-unbound: ## Validate generated unbound.conf with unbound-checkconf (HOST=skaia)
 	@if [ -z "$(HOST)" ]; then HOST=skaia; fi; \
