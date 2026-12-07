@@ -105,7 +105,7 @@ in
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStop = pkgs.writeShellScript "log-shutdown-${target}" ''
+                ExecStart = pkgs.writeShellScript "log-shutdown-${target}" ''
                   ${pkgs.coreutils}/bin/date "+%Y-%m-%d %H:%M:%S - Shutdown initiated (target: ${target})" \
                     >> /var/log/shutdown-reasons.log
                 '';
