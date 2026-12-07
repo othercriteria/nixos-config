@@ -1880,6 +1880,10 @@ Activation does not start a GPU session.
    those paths. The original experiment directory,
    `/bulk/dlk/local-harness`, still requires mount source
    `slowdisk/bulk`. This host uses that directory.
+1. The wrapper exports `LOCAL_HARNESS_HOST_PROFILE=skaia` for GPU
+   service management on this workstation. To use an older installed
+   wrapper with a newer Lab checkout, run
+   `LOCAL_HARNESS_HOST_PROFILE=skaia harness-lab-operator`.
 1. Put model weights in the host's `modelsRoot`. This host uses
    `/bulk/dlk/big-local-models`. With that original model store,
    profiles that historically placed weights under the experiment
@@ -1894,9 +1898,9 @@ Activation does not start a GPU session.
 1. Keep that checkout and its `.venv` in place while registered
    packages refer to them.
 
-A different host sets `custom.harnessLab.checkout`, `bulkRoot`, and
-`modelsRoot` to its own absolute paths. The wrapper passes those
-through. An alternate experiment directory is accepted when its
+A different host selects its own `custom.harnessLab.hostProfile` and sets
+`checkout`, `bulkRoot`, and `modelsRoot` to its own absolute paths. The wrapper
+passes those through. An alternate experiment directory is accepted when its
 backing mount can be verified.
 
 ## Hive system disk replacement
