@@ -113,6 +113,7 @@ in
     # See docs/COLD-START.md#harness-lab-operator-on-skaia.
     harnessLab = {
       enable = true;
+      hostProfile = "skaia";
       checkout = "/home/dlk/workspace/harness-lab";
       bulkRoot = "/bulk/dlk/local-harness";
       modelsRoot = "/bulk/dlk/big-local-models";

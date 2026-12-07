@@ -21,6 +21,15 @@ in
       '';
     };
 
+    hostProfile = lib.mkOption {
+      type = lib.types.enum [
+        "cpu"
+        "dedicated"
+        "skaia"
+      ];
+      description = "Harness Lab operator policy exported as LOCAL_HARNESS_HOST_PROFILE.";
+    };
+
     bulkRoot = lib.mkOption {
       type = lib.types.str;
       description = ''
@@ -46,6 +55,7 @@ in
     environment.systemPackages = [
       (pkgs.writeShellScriptBin "harness-lab-operator" ''
         set -eu
+        export LOCAL_HARNESS_HOST_PROFILE=${lib.escapeShellArg cfg.hostProfile}
         export LOCAL_HARNESS_ROOT=${lib.escapeShellArg cfg.bulkRoot}
         export BIG_MODELS_ROOT=${lib.escapeShellArg cfg.modelsRoot}
         export LOCAL_HARNESS_RUNS="$LOCAL_HARNESS_ROOT/runs"
