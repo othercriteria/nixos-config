@@ -184,21 +184,86 @@ list-generations: ## List recent system generations
 	sudo nix-env --list-generations --profile /nix/var/nix/profiles/system | tail -n 10
 
 # Copies SYNC_PATHS onto /etc/nixos. That directory is not a git
-# checkout, and apply-host builds it, so untracked files under the
-# synced paths are part of the switch. build-host and direct
-# `nix build .#...` evaluate this git worktree and omit them.
-sync-to-system: reveal-secrets ## Sync changes to /etc/nixos
-	@echo "Preparing to sync changes to $(NIXOS_DIR)..."
-	@success=true; \
+# checkout. With no REV, the source is this working tree, so
+# untracked files under the synced paths are included. REV=<commit>
+# exports that commit's tracked paths into a temporary tree and
+# syncs that instead, leaving this checkout in place. Revealed
+# secrets still come from this workspace. private-assets is archived
+# from the submodule commit that REV records. build-host and direct
+# `nix build .#...` evaluate this git worktree and omit untracked files.
+sync-to-system: reveal-secrets ## Sync the worktree, or REV, to /etc/nixos
+	@set -o pipefail; \
+	source_dir="."; \
+	stage=""; \
+	cleanup() { if [ -n "$$stage" ]; then rm -rf "$$stage"; fi; }; \
+	trap cleanup EXIT; \
+	if [ -n "$(REV)" ]; then \
+		commit=$$(git rev-parse --verify "$(REV)^{commit}") || exit 1; \
+		short=$$(git rev-parse --short "$$commit"); \
+		echo "Sync source: commit $$commit"; \
+		echo "  $$(git log -1 --format=%s "$$commit")"; \
+		echo "  This checkout stays on $$(git rev-parse --abbrev-ref HEAD)."; \
+		echo "  Revealed secrets come from this workspace."; \
+		if [ "$(APPLY_CONFIRMED)" != "1" ]; then \
+			read -p "Sync $$short onto $(NIXOS_DIR)? [y/N] " confirm; \
+			if [ "$$confirm" != "y" ] && [ "$$confirm" != "Y" ]; then \
+				echo "Aborted."; \
+				exit 1; \
+			fi; \
+		fi; \
+		stage=$$(mktemp -d); \
+		source_dir="$$stage"; \
+		archive_paths=""; \
+		for path in flake.nix flake.lock hosts modules home assets; do \
+			if git cat-file -e "$$commit:$$path" 2>/dev/null; then \
+				archive_paths="$$archive_paths $$path"; \
+			else \
+				echo "Warning: $$path does not exist at $$short; skipping"; \
+			fi; \
+		done; \
+		if [ -n "$$archive_paths" ]; then \
+			git archive --format=tar "$$commit" -- $$archive_paths | tar -x -C "$$stage" || exit 1; \
+		fi; \
+		if git cat-file -e "$$commit:private-assets" 2>/dev/null; then \
+			font_rev=$$(git rev-parse "$$commit:private-assets"); \
+			if [ ! -d private-assets ]; then \
+				echo "Error: private-assets is not checked out; $$short records $$font_rev."; \
+				exit 1; \
+			fi; \
+			if ! git -C private-assets cat-file -e "$$font_rev^{commit}" 2>/dev/null; then \
+				echo "Error: private-assets commit $$font_rev is not available locally."; \
+				exit 1; \
+			fi; \
+			mkdir -p "$$stage/private-assets"; \
+			git -C private-assets archive --format=tar "$$font_rev" fonts | tar -x -C "$$stage/private-assets" || exit 1; \
+		else \
+			echo "Warning: private-assets/fonts does not exist at $$short; skipping"; \
+		fi; \
+		if [ -d secrets ]; then \
+			mkdir -p "$$stage/secrets"; \
+			rsync -a --exclude '*.secret' secrets/ "$$stage/secrets/" || exit 1; \
+		fi; \
+	else \
+		sha=$$(git rev-parse --short HEAD); \
+		if [ -n "$$(git status --porcelain -- $(SYNC_PATHS))" ]; then \
+			state="dirty"; \
+		else \
+			state="clean"; \
+		fi; \
+		echo "Sync source: working tree at $$sha ($$state)"; \
+		echo "  Untracked files under the synced paths are included."; \
+	fi; \
+	echo "Preparing to sync changes to $(NIXOS_DIR)..."; \
+	success=true; \
 	for path in $(SYNC_PATHS); do \
 		echo "Syncing $$path..."; \
-		if [ -e "$$path" ]; then \
-			if [ -d "$$path" ]; then \
+		if [ -e "$$source_dir/$$path" ]; then \
+			if [ -d "$$source_dir/$$path" ]; then \
 				sudo mkdir -p "$(NIXOS_DIR)/$$path" && \
-				sudo rsync -a --delete --exclude '*.secret' "$$path/" "$(NIXOS_DIR)/$$path" || success=false; \
+				sudo rsync -a --delete --exclude '*.secret' "$$source_dir/$$path/" "$(NIXOS_DIR)/$$path" || success=false; \
 			else \
 				sudo mkdir -p "$(NIXOS_DIR)/$$(dirname $$path)" && \
-				sudo rsync -a --delete --exclude '*.secret' "$$path" "$(NIXOS_DIR)/$$path" || success=false; \
+				sudo rsync -a --delete --exclude '*.secret' "$$source_dir/$$path" "$(NIXOS_DIR)/$$path" || success=false; \
 			fi; \
 		else \
 			echo "Warning: $$path does not exist; skipping"; \
@@ -207,22 +272,41 @@ sync-to-system: reveal-secrets ## Sync changes to /etc/nixos
 	if [ "$$success" = true ]; then \
 		echo "Sync completed successfully."; \
 	else \
-		echo "Error: Sync failed. No changes were applied."; \
+		echo "Error: Sync failed."; \
 		exit 1; \
 	fi
 
-# Builds the synced /etc/nixos tree, not this git worktree.
-apply-host: sync-to-system ## Apply configuration for specific host (nh os switch)
+# Prompts, then syncs, then switches. REV applies that commit without
+# checking it out. With no REV, the synced /etc/nixos tree is the
+# working tree.
+apply-host: ## Apply HOST from the worktree, or from REV (nh os switch)
 	@if [ -z "$(HOST)" ]; then \
 		echo "Error: HOST variable not set. Usage: make apply-host HOST=skaia"; \
+		echo "       make apply-host HOST=skaia REV=<commit>"; \
 		exit 1; \
 	fi
 	@CURRENT_HOST=$$(hostname); \
-	if [ "$$CURRENT_HOST" != "$(HOST)" ]; then \
+	if [ -n "$(REV)" ]; then \
+		commit=$$(git rev-parse --verify "$(REV)^{commit}") || exit 1; \
+		echo ""; \
+		echo "Revision: $$commit"; \
+		echo "  $$(git log -1 --format=%s "$$commit")"; \
+		echo "Host config: $(HOST)"; \
+		echo "This machine: $$CURRENT_HOST"; \
+		echo "The working tree is not synced."; \
+		echo ""; \
+		read -p "Apply this revision to $(HOST)? [y/N] " confirm; \
+		if [ "$$confirm" != "y" ] && [ "$$confirm" != "Y" ]; then \
+			echo "Aborted."; \
+			exit 1; \
+		fi; \
+	elif [ "$$CURRENT_HOST" != "$(HOST)" ]; then \
+		sha=$$(git rev-parse --short HEAD); \
 		echo ""; \
 		echo "⚠️  WARNING: Hostname mismatch!"; \
 		echo "   Current host: $$CURRENT_HOST"; \
 		echo "   Target config: $(HOST)"; \
+		echo "   Working tree: $$sha"; \
 		echo ""; \
 		read -p "Are you sure you want to apply $(HOST) config to $$CURRENT_HOST? [y/N] " confirm; \
 		if [ "$$confirm" != "y" ] && [ "$$confirm" != "Y" ]; then \
@@ -230,6 +314,7 @@ apply-host: sync-to-system ## Apply configuration for specific host (nh os switc
 			exit 1; \
 		fi; \
 	fi
+	@$(MAKE) sync-to-system REV='$(REV)' APPLY_CONFIRMED=1
 	@if command -v nh >/dev/null 2>&1; then \
 		nh os switch $(NIXOS_DIR) -H $(HOST); \
 	else \

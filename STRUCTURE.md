@@ -165,8 +165,9 @@ Project documentation:
 - `flake.lock`: Flake lock file for reproducible builds
 - `Makefile`: Automation for common tasks
   - `apply-host HOST=x`: Rsync `SYNC_PATHS` to `/etc/nixos`, then
-    `nh os switch`. That tree is not a git checkout, so untracked
-    files under the synced paths are included
+    `nh os switch`. Omit `REV` to sync the working tree, including
+    untracked files. `REV=<commit>` syncs that commit and leaves
+    the checkout in place
   - `build-host HOST=x`: Build this git checkout without applying.
     Untracked files are left out
   - `postgres-package HOST=x`: Print that host's PostgreSQL package path

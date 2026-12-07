@@ -38,9 +38,13 @@ adoption). Some tools/docs still assume non-flake setups.
 **Local apply:** `make apply-host` rsyncs `SYNC_PATHS` to
 `/etc/nixos` and switches that directory. `/etc/nixos` has no
 `.git`, so Nix copies the files on disk, including ones git does
-not track yet. `make build-host` and `nix build .#...` evaluate
-this git checkout instead. Those include edits to tracked files
-and leave untracked files out.
+not track yet. `REV=<commit>` syncs that commit's tracked paths
+instead and leaves the checkout on its current branch. Revealed
+secrets still come from this workspace, and `private-assets` is
+read from the submodule commit that revision records. Omitting
+`REV` keeps the working-tree sync. `make build-host` and
+`nix build .#...` evaluate this git checkout instead. Those
+include edits to tracked files and leave untracked files out.
 
 **Reconsider if:** Flakes are deprecated, or a better alternative emerges.
 

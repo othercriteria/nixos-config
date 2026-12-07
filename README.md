@@ -64,8 +64,23 @@ The `apply-host` target includes a safety check — if the current hostname
 doesn't match `HOST`, you'll be prompted to confirm before applying. It
 then rsyncs `SYNC_PATHS` onto `/etc/nixos` and runs `nh os switch` there.
 `/etc/nixos` is not a git checkout, so Nix copies that directory as it
-sits on disk, including files git does not track yet. The first switch
-on a host that does not have `nh` yet pulls it with `nix shell nixpkgs#nh`.
+sits on disk, including files git does not track yet. Before the copy,
+the target prints the source commit and whether the working tree is
+dirty. The first switch on a host that does not have `nh` yet pulls it
+with `nix shell nixpkgs#nh`.
+
+Apply a committed revision without changing the current branch:
+
+```bash
+make apply-host HOST=skaia REV=db6c52c
+```
+
+`REV` is a commit or other git revision. That sync uses the revision's
+tracked `SYNC_PATHS` and leaves this checkout where it is. Revealed
+secrets still come from this workspace. `private-assets` is taken from
+the submodule commit that revision records. Uncommitted edits are not
+part of that sync. You confirm the revision and host before anything
+is copied. Omitting `REV` keeps the working-tree sync.
 
 Build without applying (useful for testing or cross-host builds):
 
