@@ -1866,6 +1866,36 @@ event setup (htpasswd secret, TLS smoke test, round staging) is in
 
 ---
 
+## Harness Lab operator on `skaia`
+
+The NixOS module installs `harness-lab-operator`. It does not copy
+the lab checkout, create the bulk dataset, or download weights.
+Activation does not start a GPU session.
+
+1. Clone `https://github.com/othercriteria/harness-lab` and check out
+   the revision the assignment names. On this host the checkout is
+   `/home/dlk/workspace/harness-lab`.
+1. Mount the experiment store at the host's `bulkRoot`. The lab
+   revision `f80e8b0` accepts only a directory beneath `/bulk/dlk`,
+   and `lab setup` also requires that mount's source to be
+   `slowdisk/bulk`. This host uses `/bulk/dlk/local-harness`.
+1. Put model weights in the host's `modelsRoot`. This host uses
+   `/bulk/dlk/big-local-models`.
+1. From the checkout, enter the dev shell and install the locked
+   Python environment once:
+
+   ```sh
+   nix develop --command python scripts/lab.py setup
+   ```
+
+1. Keep that checkout and its `.venv` in place while registered
+   packages refer to them.
+
+A different host sets `custom.harnessLab.checkout`, `bulkRoot`, and
+`modelsRoot` to its own paths. The wrapper passes those through.
+Moving the store off `/bulk/dlk` also needs a lab revision that
+accepts the new root.
+
 ## Hive system disk replacement
 
 Not a from-scratch step. See

@@ -60,6 +60,8 @@ Reusable NixOS modules:
 - `hardened-service.nix`: Reusable systemd sandbox preset (function returning
   a strict `serviceConfig` attrset for small network/compute services)
 - `harmonia.nix`: Nix binary cache server (skaia only)
+- `harness-lab.nix`: Operator wrapper for a local harness-lab checkout.
+  Paths for the checkout, job store, and model weights are module options
 - `hdd-power-mgmt.nix`: Override aggressive APM head-parking on consumer
   HDDs via `hdparm -B`; activated per-host (currently hive only)
 - `host-secrets-manifest.nix`: Per-host secrets allowlist enforced at system
@@ -162,8 +164,11 @@ Project documentation:
 - `flake.nix`: Main Nix flake entrypoint
 - `flake.lock`: Flake lock file for reproducible builds
 - `Makefile`: Automation for common tasks
-  - `apply-host HOST=x`: Apply config (hostname check, then nh os switch)
-  - `build-host HOST=x`: Build without applying (nh os build)
+  - `apply-host HOST=x`: Rsync `SYNC_PATHS` to `/etc/nixos`, then
+    `nh os switch`. That tree is not a git checkout, so untracked
+    files under the synced paths are included
+  - `build-host HOST=x`: Build this git checkout without applying.
+    Untracked files are left out
   - `postgres-package HOST=x`: Print that host's PostgreSQL package path
   - `reveal-secrets`: Decrypt git-secret files
   - `check-unbound`: Validate Unbound DNS config

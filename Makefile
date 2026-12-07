@@ -183,6 +183,10 @@ rollback: ## Rollback to the previous generation
 list-generations: ## List recent system generations
 	sudo nix-env --list-generations --profile /nix/var/nix/profiles/system | tail -n 10
 
+# Copies SYNC_PATHS onto /etc/nixos. That directory is not a git
+# checkout, and apply-host builds it, so untracked files under the
+# synced paths are part of the switch. build-host and direct
+# `nix build .#...` evaluate this git worktree and omit them.
 sync-to-system: reveal-secrets ## Sync changes to /etc/nixos
 	@echo "Preparing to sync changes to $(NIXOS_DIR)..."
 	@success=true; \
@@ -207,6 +211,7 @@ sync-to-system: reveal-secrets ## Sync changes to /etc/nixos
 		exit 1; \
 	fi
 
+# Builds the synced /etc/nixos tree, not this git worktree.
 apply-host: sync-to-system ## Apply configuration for specific host (nh os switch)
 	@if [ -z "$(HOST)" ]; then \
 		echo "Error: HOST variable not set. Usage: make apply-host HOST=skaia"; \
@@ -292,6 +297,8 @@ snapshot-gitops: ## Sync public GitOps manifests to flux-snapshot/ (illustrative
 	@rsync -a --delete gitops-veil/public/ flux-snapshot/veil/public/
 	@echo "Snapshot complete. Remember: flux-snapshot/ is illustrative, not authoritative."
 
+# Evaluates this git worktree. Edits to tracked files are included;
+# untracked files are not. apply-host is the path that sees them.
 build-host: ## Build system closure for HOST without switching (nh os build)
 	@if [ -z "$(HOST)" ]; then \
 		echo "Error: HOST variable not set. Usage: make build-host HOST=skaia"; \
