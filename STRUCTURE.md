@@ -159,6 +159,8 @@ Project documentation:
 - `flux-snapshot/`: Public snapshots of GitOps manifests (illustrative)
 - `tests/`: NixOS integration tests
   - `observability.nix`: Tests the observability stack modules
+  - `shutdown-visibility.nix`: Tests that shutdown-reason units
+    write their log line on start
 - `.cursor/rules/`: Cursor AI assistant rules
 
 ## Key Files
