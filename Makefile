@@ -320,8 +320,8 @@ postgres-package: ## Print HOST's PostgreSQL finalPackage path (no switch)
 
 check-unbound: ## Validate generated unbound.conf with unbound-checkconf (HOST=skaia)
 	@if [ -z "$(HOST)" ]; then HOST=skaia; fi; \
-	OUT=$$(nix build --no-link --print-out-paths '.#nixosConfigurations.'$$HOST'.config.environment.etc."unbound/unbound.conf".source'); \
-	nix shell nixpkgs#unbound -c unbound-checkconf $$OUT; \
+	OUT=$$(nix build --no-link --print-out-paths '.#nixosConfigurations.'$$HOST'.config.environment.etc."unbound/unbound.conf".source') && \
+	nix shell nixpkgs#unbound -c unbound-checkconf $$OUT && \
 	echo "unbound-checkconf passed for $$HOST"
 
 check-unbound-built: ## Validate unbound.conf from a built closure (after build-host)
