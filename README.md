@@ -62,9 +62,10 @@ make apply-host HOST=skaia
 
 The `apply-host` target includes a safety check — if the current hostname
 doesn't match `HOST`, you'll be prompted to confirm before applying. It
-then syncs to `/etc/nixos` and runs `nh os switch`, which shows the build
-through nom. The first switch on a host that does not have `nh` yet pulls
-it with `nix shell nixpkgs#nh`.
+then rsyncs `SYNC_PATHS` onto `/etc/nixos` and runs `nh os switch` there.
+`/etc/nixos` is not a git checkout, so Nix copies that directory as it
+sits on disk, including files git does not track yet. The first switch
+on a host that does not have `nh` yet pulls it with `nix shell nixpkgs#nh`.
 
 Build without applying (useful for testing or cross-host builds):
 
@@ -73,7 +74,9 @@ make build-host HOST=hive
 ```
 
 The closure is linked at `./result`. The running system is left
-unchanged; `make apply-host` is what activates it.
+unchanged; `make apply-host` is what activates it. `build-host` and
+other `nix build .#...` targets evaluate this git checkout. Those
+include edits to tracked files and leave untracked files out.
 
 ## Hosts
 

@@ -61,6 +61,7 @@ in
     ../../modules/github-runner.nix
     ./graphics.nix
     ../../modules/harmonia.nix
+    ../../modules/harness-lab.nix
     ./homeassistant.nix
     ./kokoro.nix
     ./mqtt.nix
@@ -106,6 +107,16 @@ in
 
     # k3s + nginx + docker produce more journal than the 500M default.
     shutdownVisibility.journalMaxSize = "2G";
+
+    # COLD START: The wrapper only exports paths and enters the checkout.
+    # The checkout, bulk dataset, and weight files are prepared by hand.
+    # See docs/COLD-START.md#harness-lab-operator-on-skaia.
+    harnessLab = {
+      enable = true;
+      checkout = "/home/dlk/workspace/harness-lab";
+      bulkRoot = "/bulk/dlk/local-harness";
+      modelsRoot = "/bulk/dlk/big-local-models";
+    };
   };
 
   nixpkgs.overlays = [
