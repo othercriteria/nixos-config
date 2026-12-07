@@ -38,15 +38,13 @@
     path = "${lib.getOutput "tools" pkgs.nvidia-container-toolkit}/bin/nvidia-container-runtime-hook"
   '';
 
-  services.k3s.containerdConfigTemplate = ''
+  services.k3s.containerdConfigTemplateV3 = ''
     {{ template "base" . }}
-    [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.nvidia]
+    [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.nvidia]
     privileged_without_host_devices = false
-    runtime_engine = ""
-    runtime_root = ""
     runtime_type = "io.containerd.runc.v2"
 
-    [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.nvidia.options]
+    [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.nvidia.options]
     BinaryName = "${lib.getOutput "tools" pkgs.nvidia-container-toolkit}/bin/nvidia-container-runtime.legacy"
     SystemdCgroup = false
   '';
