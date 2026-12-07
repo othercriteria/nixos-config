@@ -25,18 +25,19 @@ in
       type = lib.types.str;
       description = ''
         Experiment, session, and job store. The wrapper exports this
-        as LOCAL_HARNESS_ROOT. The lab release that introduced the
-        operator preflight still accepts only a directory beneath
-        /bulk/dlk on the slowdisk/bulk mount. Later lab revisions can
-        honor other roots through this same option.
+        as LOCAL_HARNESS_ROOT. Revision a6c1e01 honors that path.
+        The original default, /bulk/dlk/local-harness, still requires
+        the slowdisk/bulk mount. Another absolute directory is
+        accepted when its backing mount can be verified.
       '';
     };
 
     modelsRoot = lib.mkOption {
       type = lib.types.str;
       description = ''
-        Directory containing local model weights. The wrapper exports
-        this as BIG_MODELS_ROOT.
+        Directory containing local model weights and the GPU lock.
+        The wrapper exports this as BIG_MODELS_ROOT. Revision
+        a6c1e01 reads weights and the lock from this path.
       '';
     };
   };

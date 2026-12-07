@@ -1873,14 +1873,17 @@ the lab checkout, create the bulk dataset, or download weights.
 Activation does not start a GPU session.
 
 1. Clone `https://github.com/othercriteria/harness-lab` and check out
-   the revision the assignment names. On this host the checkout is
-   `/home/dlk/workspace/harness-lab`.
-1. Mount the experiment store at the host's `bulkRoot`. The lab
-   revision `f80e8b0` accepts only a directory beneath `/bulk/dlk`,
-   and `lab setup` also requires that mount's source to be
-   `slowdisk/bulk`. This host uses `/bulk/dlk/local-harness`.
+   revision `a6c1e01` or a later descendant. On this host the
+   checkout is `/home/dlk/workspace/harness-lab`.
+1. The wrapper exports `LOCAL_HARNESS_ROOT` from `bulkRoot` and
+   `BIG_MODELS_ROOT` from `modelsRoot`. Revision `a6c1e01` honors
+   those paths. The original experiment directory,
+   `/bulk/dlk/local-harness`, still requires mount source
+   `slowdisk/bulk`. This host uses that directory.
 1. Put model weights in the host's `modelsRoot`. This host uses
-   `/bulk/dlk/big-local-models`.
+   `/bulk/dlk/big-local-models`. With that original model store,
+   profiles that historically placed weights under the experiment
+   directory still find them there.
 1. From the checkout, enter the dev shell and install the locked
    Python environment once:
 
@@ -1892,9 +1895,9 @@ Activation does not start a GPU session.
    packages refer to them.
 
 A different host sets `custom.harnessLab.checkout`, `bulkRoot`, and
-`modelsRoot` to its own paths. The wrapper passes those through.
-Moving the store off `/bulk/dlk` also needs a lab revision that
-accepts the new root.
+`modelsRoot` to its own absolute paths. The wrapper passes those
+through. An alternate experiment directory is accepted when its
+backing mount can be verified.
 
 ## Hive system disk replacement
 
