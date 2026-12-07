@@ -11,6 +11,9 @@
 # plugin and validator) make the legacy runtime glob for libcuda.so.*.*
 # under FHS paths such as /usr/lib/x86_64-linux-gnu. NixOS publishes the
 # driver at /run/opengl-driver, so that directory is linked there.
+#
+# A NixOS switch does not restart k3s, and this runtime does not put
+# nvidia-smi on PATH. The check is docs/runbooks/k8s-gpu-runtime.md.
 {
   pkgs,
   lib,

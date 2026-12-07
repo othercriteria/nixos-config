@@ -76,6 +76,8 @@ hardware.nvidia-container-toolkit.enable = true;
 ```
 
 Kubernetes accesses GPUs via device plugin (`nvidia.com/gpu` resource).
+A switch does not restart k3s, and the legacy runtime does not install
+`nvidia-smi`. See [k8s GPU runtime check](runbooks/k8s-gpu-runtime.md).
 
 **Trade-offs:**
 
