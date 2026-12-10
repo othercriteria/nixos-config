@@ -190,6 +190,9 @@ These directories are created during cold-start and are essential to operation:
 - `/var/lib/registry`: Docker registry storage (ZFS dataset `slowdisk/registry`)
 - `/var/cache/netdata/dbengine`: Netdata metrics storage
 - `/fastcache/dlk`: User cache (ZFS dataset, autosnapshots disabled)
+- `/fastscratch/dlk`: Render scratch, exposed as `~/scratch`
+  (ZFS dataset `fastdisk/user/home/dlk-scratch`, autosnapshots
+  disabled, `recordsize=1M`)
 - `/var/lib/postgresql`: Forgejo PostgreSQL data (ZFS dataset
   `fastdisk/services/forgejo/postgresql`)
 - `/var/lib/forgejo`: Forgejo app state (ZFS dataset

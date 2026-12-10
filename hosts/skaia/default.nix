@@ -71,6 +71,7 @@ in
     ./nginx.nix
     ./minidlna.nix
     ./observability.nix
+    ./scratch.nix
     ./ollama.nix
     ./samba.nix
     ./streaming.nix
@@ -202,6 +203,9 @@ in
       device = "fastdisk/user/home/dlk-cache";
       fsType = "zfs";
     };
+
+    # Render scratch is the sibling dataset in ./scratch.nix.
+    # ~/scratch is a symlink to /fastscratch/dlk.
   };
 
   networking = {

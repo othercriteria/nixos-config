@@ -437,6 +437,58 @@
               }
             ];
           }
+          # Render scratch on skaia (hosts/skaia/scratch.nix). The age
+          # scan writes scratch_old_bytes. older_than_seconds=604800 is
+          # 7 days and must match ageSeconds in that module; a mismatch
+          # makes this rule match nothing. 10 GiB is several leftover
+          # full-show encodes, so a render still in progress stays quiet.
+          {
+            name = "scratch.rules";
+            rules = [
+              {
+                alert = "ScratchDataStale";
+                expr = ''scratch_old_bytes{older_than_seconds="604800"} > 10 * 1024 * 1024 * 1024'';
+                "for" = "15m";
+                labels = {
+                  severity = "warning";
+                };
+                annotations = {
+                  summary = "Render scratch on {{ $labels.instance }} is holding week-old data";
+                  description = "{{ $value | humanize1024 }}B on ~/scratch has been there for 7 days (above 10 GiB). Delete leftovers, or move anything worth keeping back under ~/workspace. This dataset is excluded from ZFS snapshots.";
+                };
+              }
+              {
+                alert = "ScratchAgeScanFailing";
+                expr = ''node_systemd_unit_state{name="scratch-age.service",state="failed"} == 1'';
+                "for" = "15m";
+                labels = {
+                  severity = "warning";
+                };
+                annotations = {
+                  summary = "Scratch age scan is failing on {{ $labels.instance }}";
+                  description = "scratch-age.service has been failed for 15 minutes, so week-old data on ~/scratch will not raise ScratchDataStale. Check `journalctl -u scratch-age`.";
+                };
+              }
+              {
+                alert = "ScratchAgeScanStalled";
+                # The timer fires hourly. Last-trigger stays 0 until the
+                # first run, which keeps this quiet after a reboot.
+                expr = ''
+                  node_systemd_timer_last_trigger_seconds{name="scratch-age.timer"} > 0
+                  and
+                  time() - node_systemd_timer_last_trigger_seconds{name="scratch-age.timer"} > 3 * 3600
+                '';
+                "for" = "10m";
+                labels = {
+                  severity = "warning";
+                };
+                annotations = {
+                  summary = "Scratch age scan has stopped running on {{ $labels.instance }}";
+                  description = "scratch-age.timer on {{ $labels.instance }} last triggered over 3 hours ago, against an hourly schedule. Week-old data on ~/scratch will not raise ScratchDataStale. Check `systemctl list-timers scratch-age`.";
+                };
+              }
+            ];
+          }
         ];
       })
     ];

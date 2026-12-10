@@ -73,6 +73,15 @@ Filesystem alerts live in `modules/prometheus-rules.nix`:
 skaia also runs `smartd` for scheduled self-tests (journal only;
 metrics still come from the exporter).
 
+`~/scratch` (`/fastscratch/dlk`) is excluded from snapshots. An hourly
+scan writes `scratch_old_bytes` for files whose birth time is older
+than 7 days:
+
+- `ScratchDataStale`: more than 10 GiB has been sitting there for 7
+  days
+- `ScratchAgeScanFailing` / `ScratchAgeScanStalled`: that scan is
+  failing, or has not run for 3 hours
+
 ## Metrics Retention
 
 Prometheus is configured to retain metrics for 30 days (customizable).

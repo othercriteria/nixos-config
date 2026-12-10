@@ -124,6 +124,7 @@ pkgs.testers.nixosTest {
         assert "ntfy.rules" in group_names, f"Expected ntfy.rules group, got {group_names}"
         assert "zfs.rules" in group_names, f"Expected zfs.rules group, got {group_names}"
         assert "smart.rules" in group_names, f"Expected smart.rules group, got {group_names}"
+        assert "scratch.rules" in group_names, f"Expected scratch.rules group, got {group_names}"
 
     with subtest("Grafana starts and is accessible"):
         monitor.wait_for_unit("grafana.service")

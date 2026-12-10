@@ -703,6 +703,71 @@ zfs list -H -t snapshot -o name -s creation fastdisk/user/home/dlk | \
 
 ---
 
+## Render scratch ZFS dataset (`skaia`)
+
+**Context:** Renders rewrite large files. On `fastdisk/user/home/dlk`
+those copies stay in `zfs-auto-snapshot` until the hourly (24h) or
+daily (7d) snapshot that saw them is gone. `~/scratch` is a separate
+dataset with snapshots off, a 1M record size, and compression off.
+
+The dataset is mounted at `/fastscratch/dlk`, outside `$HOME`, for the
+same reason as the cache. `~/scratch` is a symlink to that mount.
+
+An hourly scan measures bytes whose birth time is older than 7 days.
+Prometheus warns (`ScratchDataStale`) when that is more than 10 GiB.
+Two more warnings fire if the scan itself fails or stops running.
+
+**Step-by-step:**
+
+1. Create the dataset before rebuilding a config that mounts it. If
+   the dataset is missing, the mount unit fails during switch:
+
+   ```sh
+   sudo zfs create \
+     -o mountpoint=legacy \
+     -o com.sun:auto-snapshot=false \
+     -o recordsize=1M \
+     -o compression=off \
+     -o atime=off \
+     fastdisk/user/home/dlk-scratch
+   sudo mkdir -p /fastscratch/dlk
+   ```
+
+1. Rebuild and switch:
+
+   ```sh
+   sudo nixos-rebuild switch --flake /etc/nixos#skaia
+   ```
+
+   The activation mounts the dataset, links `~/scratch`, and starts
+   the age scan. A boot-time service sets the four properties again
+   and chowns the mounted dataset root to `dlk:users`. Chown before
+   the mount only changes the directory underneath it.
+
+1. Confirm the mount, the symlink, and the properties:
+
+   ```sh
+   findmnt -T /fastscratch/dlk
+   ls -ld /home/dlk/scratch /fastscratch/dlk
+   zfs get com.sun:auto-snapshot,recordsize,compression,atime \
+     fastdisk/user/home/dlk-scratch
+   ```
+
+**Using it:** Put render working trees and `TMPDIR` here. Copy
+finished files back under `~/workspace` when they should join normal
+snapshot history. `/tmp` is on `fastdisk/system/root`, which is
+snapshotted, so it has the same rewrite cost as home.
+
+**In config:**
+
+- `hosts/skaia/scratch.nix` — mount, symlink, property service, age
+  scan
+- `modules/prometheus-rules.nix` — `ScratchDataStale`,
+  `ScratchAgeScanFailing`, `ScratchAgeScanStalled`
+- `docs/OBSERVABILITY.md` — what those alerts mean
+
+---
+
 ## Router port forwards for `skaia` ingress
 
 **Context:** External access to public web content and Teleport passes through
