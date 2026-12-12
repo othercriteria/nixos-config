@@ -125,6 +125,8 @@ Project documentation:
 - `VEIL-PLAN.md`: Veil cluster rollout plan
 - `residence-1/ADDRESSING.md`: LAN addressing and DNS for home network
 - `retro/`: Security incident retrospectives (YYYY-MM-DD-description.md)
+- `harness-landings/`: Accepted Worker landing receipts
+  - `issue-12.json`: Removal of the dead zfsStable override
 - `runbooks/`: Operational procedures for ongoing tasks
   - `harmonia-key-rotation.md`: Rotate Harmonia binary cache signing key
   - `home-ca-rotation.md`: Rotate the home-ca certificate authority
