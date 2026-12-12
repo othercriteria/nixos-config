@@ -136,6 +136,7 @@
         checks = {
           observability = import ./tests/observability.nix { inherit pkgs; };
           shutdown-visibility = import ./tests/shutdown-visibility.nix { inherit pkgs; };
+          hydroxide-user = import ./tests/hydroxide-user.nix { inherit pkgs; };
         };
 
         # RFC 166. Directory args to `nixfmt` itself are deprecated.

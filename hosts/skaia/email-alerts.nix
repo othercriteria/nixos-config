@@ -34,6 +34,30 @@ let
     fi
   '';
 
+  # Hydroxide rewrites auth.json on login, including refreshed tokens.
+  # The login copy is the bootstrap. The state-directory copy is the
+  # writable cache. A newer login file wins on start, and the cache is
+  # copied back only when it is newer, so a fresh auth is not clobbered.
+  authSrc = "/home/dlk/.config/hydroxide/auth.json";
+  authState = "/var/lib/hydroxide";
+  authCache = "${authState}/hydroxide/auth.json";
+  seedAuthCache = pkgs.writeShellScript "hydroxide-seed-auth" ''
+    set -eu
+    mkdir -p "$(dirname '${authCache}')"
+    if [ ! -s '${authCache}' ] || [ '${authSrc}' -nt '${authCache}' ]; then
+      rm -f '${authCache}'
+      install -o "$(stat -c %u '${authState}/')" \
+        -g "$(stat -c %g '${authState}/')" \
+        -m 0600 '${authSrc}' '${authCache}'
+    fi
+  '';
+  saveAuthCache = pkgs.writeShellScript "hydroxide-save-auth" ''
+    set -eu
+    if [ -s '${authCache}' ] && [ '${authCache}' -nt '${authSrc}' ]; then
+      install -o dlk -g users -m 0600 '${authCache}' '${authSrc}'
+    fi
+  '';
+
   # Combined notification - ntfy for instant alert, email for records
   sendBothEvents =
     {
@@ -68,10 +92,14 @@ in
       after = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
-        # TODO: fix the hack of having to use an ordinary user here
-        # With the default user, it fails like:
-        # 454 4.7.0 failed to get auth file path: neither $XDG_CONFIG_HOME nor $HOME are defined
-        User = "dlk";
+        DynamicUser = true;
+        StateDirectory = "hydroxide";
+        Environment = [
+          "HOME=/var/lib/hydroxide"
+          "XDG_CONFIG_HOME=/var/lib/hydroxide"
+        ];
+        ExecStartPre = "+${seedAuthCache}";
+        ExecStopPost = "+${saveAuthCache}";
         ExecStart = "${pkgs.hydroxide}/bin/hydroxide smtp";
         Restart = "always";
         RestartSec = "5";
