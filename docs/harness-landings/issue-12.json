@@ -1,0 +1,48 @@
+{
+  "job_id": "34f672534316497f9d99f036897cb80a",
+  "package_id": "cc0254dc73e90c0f2c5c0bc40d5583fee79bcff2b984a948240c963e231a52c8",
+  "snapshot_id": "52f8e7e8712b2c44f348bf808f59f094ff1c0ff2531dde4fee2d590554f7cd06",
+  "recipe_id": "apprentice-inkling-iq4nl-32k-dspark2-ub512-128req-v1",
+  "profile": "inkling2-mini-b12966-32k-q8kv-fit1536-dspark2-ub512",
+  "target_files": [
+    {
+      "path": "Inkling-2-Mini-IQ4_NL.gguf",
+      "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4",
+      "size": 17627940768
+    }
+  ],
+  "seed": 12012,
+  "task_ceiling_seconds": 600,
+  "worker_seconds": 16.463021445000095,
+  "dispatch_seconds": 59.00631416100009,
+  "clean_completion": true,
+  "frozen_check_passed": true,
+  "cleanup_verified": true,
+  "original_artifact_sha256": "cad8e9fbb684a8a36481c05e8529280177e77f9945f17a26aefd5b7095e43683",
+  "review": {
+    "artifact": "artifact",
+    "artifact_sha256": "cad8e9fbb684a8a36481c05e8529280177e77f9945f17a26aefd5b7095e43683",
+    "decision": "accepted",
+    "job_id": "34f672534316497f9d99f036897cb80a",
+    "notes": "The diff deletes only the zfsStable packageOverrides block in hosts/skaia/email-alerts.nix. msmtp, Hydroxide, and the three mail units remain. No other file changes.",
+    "package_id": "cc0254dc73e90c0f2c5c0bc40d5583fee79bcff2b984a948240c963e231a52c8",
+    "reviewer": "Outer Maintainer",
+    "verification": "The private checker fails on the base because zfsStable is present, and the sealed candidate passed that checker in the independent evaluator. The diff matches the requested deletion."
+  },
+  "application": {
+    "applied": true,
+    "artifact_sha256": "cad8e9fbb684a8a36481c05e8529280177e77f9945f17a26aefd5b7095e43683",
+    "job_id": "34f672534316497f9d99f036897cb80a",
+    "paths": [
+      {
+        "after_sha256": "00d99d27b4f88cc25caa315ac6c9bc38d1d4a6672ffbc1bff82722e12f8b075a",
+        "path": "hosts/skaia/email-alerts.nix"
+      }
+    ],
+    "qualification": "Atomic per file, cooperating-writer lock; no automatic rollback of concurrent edits.",
+    "review_sha256": "c91b8f7f58af8388b6ef153a7651f224cd4e48a7d9cb51e3fd55b16bb931940c",
+    "state": "applied"
+  },
+  "base_commit": "675965f13eee45ccb07894babaefb38c6b21d4cc",
+  "repairs": "none"
+}

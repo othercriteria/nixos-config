@@ -47,10 +47,6 @@ let
     '';
 in
 {
-  nixpkgs.config.packageOverrides = pkgs: {
-    zfsStable = pkgs.zfsStable.override { enableMail = true; };
-  };
-
   programs.msmtp = {
     enable = true;
     accounts.default = {
