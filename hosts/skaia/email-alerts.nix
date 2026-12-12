@@ -34,6 +34,29 @@ let
     fi
   '';
 
+  # Hydroxide rewrites auth.json on login, including refreshed tokens.
+  # The login copy is the bootstrap. The state-directory copy is the
+  # writable cache. Copy back on stop so the login file stays current.
+  authSrc = "/home/dlk/.config/hydroxide/auth.json";
+  authState = "/var/lib/hydroxide";
+  authCache = "${authState}/hydroxide/auth.json";
+  seedAuthCache = pkgs.writeShellScript "hydroxide-seed-auth" ''
+    set -eu
+    mkdir -p "$(dirname '${authCache}')"
+    if [ ! -s '${authCache}' ]; then
+      rm -f '${authCache}'
+      install -o "$(stat -c %u '${authState}/')" \
+        -g "$(stat -c %g '${authState}/')" \
+        -m 0600 '${authSrc}' '${authCache}'
+    fi
+  '';
+  saveAuthCache = pkgs.writeShellScript "hydroxide-save-auth" ''
+    set -eu
+    if [ -s '${authCache}' ]; then
+      install -o dlk -g users -m 0600 '${authCache}' '${authSrc}'
+    fi
+  '';
+
   # Combined notification - ntfy for instant alert, email for records
   sendBothEvents =
     {
@@ -74,10 +97,8 @@ in
           "HOME=/var/lib/hydroxide"
           "XDG_CONFIG_HOME=/var/lib/hydroxide"
         ];
-        BindReadOnlyPaths = [
-          "/home/dlk/.config/hydroxide/auth.json:/var/lib/hydroxide/hydroxide/auth.json"
-        ];
-        ExecStartPre = "+${pkgs.coreutils}/bin/mkdir -p /var/lib/hydroxide/hydroxide";
+        ExecStartPre = "+${seedAuthCache}";
+        ExecStopPost = "+${saveAuthCache}";
         ExecStart = "${pkgs.hydroxide}/bin/hydroxide smtp";
         Restart = "always";
         RestartSec = "5";

@@ -3,7 +3,7 @@
 # This test uses the SAME module as production, validating that:
 # - hydroxide.service runs as a dynamic user with HOME and XDG_CONFIG_HOME
 #   under /var/lib/hydroxide
-# - the auth.json file is bind-mounted read-only into that state dir
+# - the login auth.json is copied into that state dir, not bind-mounted
 # - the unit does not set User = "dlk"
 #
 # Run with: nix flake check
@@ -54,8 +54,16 @@ pkgs.testers.nixosTest {
         assert "DynamicUser=true" in unit
         assert "HOME=/var/lib/hydroxide" in unit
         assert "XDG_CONFIG_HOME=/var/lib/hydroxide" in unit
-        assert "/home/dlk/.config/hydroxide/auth.json" in unit
+        assert "BindReadOnlyPaths" not in unit
         assert "User=dlk" not in unit
+        script = [
+            line.split("=", 1)[1].removeprefix("+")
+            for line in unit.splitlines()
+            if line.startswith("ExecStartPre=+")
+        ][0]
+        body = monitor.succeed(f"cat {script}")
+        assert "/home/dlk/.config/hydroxide/auth.json" in body
+        assert "install" in body
 
     monitor.log("Hydroxide user integration test passed!")
   '';
