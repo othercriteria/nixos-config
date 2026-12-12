@@ -155,6 +155,23 @@ See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the workflow
 definition and [`docs/COLD-START.md`](docs/COLD-START.md#github-actions-self-hosted-runners)
 for runner setup.
 
+## Changes to Master
+
+`master` rejects a direct push, including from the repository
+owner. Branch from `master`, open a pull request, and merge it
+with a merge commit. Squash and rebase merges are disabled so a
+topic commit keeps its trailers.
+
+GitHub does not run CI on the pull request. Run the checks the
+change needs locally before merging. CI runs after the merge, on
+the push to `master`.
+
+The pull request template is the acceptance list for switching a
+host. Merging does not apply the configuration.
+
+Details are in [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md)
+under "Pull requests into master".
+
 ## Maintenance
 
 - Update flake inputs: `make flake-update` (use `make flake-restore` to undo)

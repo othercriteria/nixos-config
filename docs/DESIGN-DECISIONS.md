@@ -99,13 +99,14 @@ NixOS packaging, or multi-distro cluster standardization becomes important.
 
 ## CI on Push Only (No PR Triggers)
 
-**Date:** Dec 2025 | **Status:** Active | **Last reviewed:** Dec 2025
+**Date:** Dec 2025 | **Status:** Active | **Last reviewed:** Dec 2026
 
 **Problem:** GitHub Actions CI can trigger on `push` and `pull_request`. This
 repo uses a self-hosted runner on `skaia` with KVM access for NixOS VM tests.
 The repo is public.
 
-**Decision:** Only trigger CI on `push` to `main`, not on `pull_request`.
+**Decision:** Only trigger CI on `push` to `master`, not on
+`pull_request`.
 
 **Why:** GitHub
 [explicitly warns](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners#self-hosted-runner-security)
@@ -119,7 +120,7 @@ workflow, open a PR, and execute arbitrary commands on `skaia`.
 # .github/workflows/ci.yml
 on:
   push:
-    branches: [main]
+    branches: [master]
   # pull_request: deliberately omitted for security
 ```
 
@@ -140,8 +141,12 @@ on:
    no KVM
 1. **Isolated VM runner** — more infrastructure to manage
 
-**Mitigations:** Run `make test` locally before pushing. Pre-commit hooks catch
-common issues. Consider Option B if external contributions increase.
+**Mitigations:** Run `make test` locally before merging. Pre-commit
+hooks catch common issues. Branch protection does not require this
+workflow, because a pull request never starts it. See
+[Pull requests into master](#pull-requests-into-master). Consider
+requiring approval for fork pull requests if outside contributions
+increase.
 
 **Risks:** Broken code could be pushed if local testing is skipped. External
 contributors won't see CI results.
@@ -310,6 +315,88 @@ ML-KEM-768 shows up.
 `hosts/server-common/default.nix` (`services.openssh`, no
 `KexAlgorithms`), `hosts/skaia/nginx.nix` (no `ssl_ecdh_curve`),
 `hosts/skaia/teleport.nix`, `docs/runbooks/home-ca-rotation.md`.
+
+---
+
+## Pull Requests Into Master
+
+**Date:** Dec 2026 | **Status:** Active | **Last reviewed:** Dec 2026
+
+**Problem:** `master` accepted both direct pushes and pull requests.
+The acceptance checklist, worker-landing trailers, and CI-on-push
+decision all assume a pull request. Nothing rejected a push straight
+to `master`.
+
+**Decision:** `master` changes only through a pull request merged
+with a merge commit. Branch protection enforces that for everyone,
+including the repository owner. Approving reviews are not required.
+Status checks are not required. Squash and rebase merges are
+disabled.
+
+**Why:**
+
+- One route keeps the checklist and the git history on the same
+  path.
+- A merge commit leaves worker landing trailers on the topic
+  commit. A squash merge would drop them.
+- CI cannot be a required check. The workflow does not run on
+  `pull_request`, because this public repo's self-hosted runner
+  would execute fork pull-request code on `skaia`. See
+  [CI on Push Only](#ci-on-push-only-no-pr-triggers).
+- One person has write access. A required approving review would
+  mean that person could not merge their own pull request.
+
+**Protection:**
+
+- Rejects a direct push to `master`, including from an admin
+- Rejects force-push and deletion of `master`
+- Requires the commits to arrive through a pull request
+- Does not require a review or a green check
+
+**How to land a change:**
+
+1. Branch from `master` and commit.
+1. Open a pull request and fill in the template.
+1. Run the local checks the change needs before merging.
+   Pre-commit runs on the commit. `make build-host`, `make test`,
+   and `make check-all` are the heavier ones. GitHub will not run
+   them on the pull request.
+1. Merge with a merge commit.
+1. CI runs on the push to `master` that the merge creates.
+
+Merging does not switch a host. The template's acceptance list is
+that switch.
+
+**Bypass:** None while the rule is enabled. An admin can turn the
+protection off, push, and turn it back on. That is for a `master`
+that cannot be repaired through a pull request.
+
+**Trade-offs:**
+
+- ✅ Direct pushes cannot skip the pull request
+- ✅ Topic commits keep their trailers
+- ❌ No review gate, because there is no second maintainer
+- ❌ A broken merge is caught by CI after it is already on `master`
+
+**Alternatives:**
+
+1. Require the CI Success check. Impossible until CI can run on a
+   same-repo pull request without exposing the self-hosted runner
+   to forks.
+1. Require one approving review. Locks out the only maintainer.
+1. Leave protection off and treat pull requests as a convention.
+   That is the state this decision replaces.
+
+**Risks:** Local checks get skipped and CI fails on `master` after
+the merge. The fix is another pull request.
+
+**Reconsider if:** A second maintainer joins, the repository becomes
+private, CI moves off the `skaia` runner, or worker landings no
+longer need their trailers preserved.
+
+**In config:** branch protection on `master`, repository settings
+`allow_squash_merge` and `allow_rebase_merge` off,
+`.github/PULL_REQUEST_TEMPLATE.md`.
 
 ---
 

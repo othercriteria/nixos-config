@@ -36,7 +36,9 @@ not change the evaluated system. The journal and the synced file
 hashes are the check.
 
 GitHub CI runs on push to `master`. This checklist is the
-acceptance for the pull request.
+acceptance for the pull request. `master` takes that push from a
+merge commit only. A direct push is rejected, and squash and
+rebase merges are disabled.
 
 ## Worker landing
 
