@@ -146,6 +146,8 @@ Project documentation:
 
 ### Other Directories
 
+- `.github/PULL_REQUEST_TEMPLATE.md`: Acceptance checklist filled
+  in on each pull request
 - `.github/workflows/`: GitHub Actions CI workflows
   - `ci.yml`: Lint, build, and integration tests (self-hosted runner)
 - `assets/`: Static assets (certs, config snippets, scripts,
