@@ -63,7 +63,14 @@ pkgs.testers.nixosTest {
         ][0]
         body = monitor.succeed(f"cat {script}")
         assert "/home/dlk/.config/hydroxide/auth.json" in body
-        assert "install" in body
+        assert "-nt" in body
+        stop = [
+            line.split("=", 1)[1].removeprefix("+")
+            for line in unit.splitlines()
+            if line.startswith("ExecStopPost=+")
+        ][0]
+        stop_body = monitor.succeed(f"cat {stop}")
+        assert "-nt" in stop_body
 
     monitor.log("Hydroxide user integration test passed!")
   '';

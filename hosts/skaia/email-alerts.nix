@@ -36,14 +36,15 @@ let
 
   # Hydroxide rewrites auth.json on login, including refreshed tokens.
   # The login copy is the bootstrap. The state-directory copy is the
-  # writable cache. Copy back on stop so the login file stays current.
+  # writable cache. A newer login file wins on start, and the cache is
+  # copied back only when it is newer, so a fresh auth is not clobbered.
   authSrc = "/home/dlk/.config/hydroxide/auth.json";
   authState = "/var/lib/hydroxide";
   authCache = "${authState}/hydroxide/auth.json";
   seedAuthCache = pkgs.writeShellScript "hydroxide-seed-auth" ''
     set -eu
     mkdir -p "$(dirname '${authCache}')"
-    if [ ! -s '${authCache}' ]; then
+    if [ ! -s '${authCache}' ] || [ '${authSrc}' -nt '${authCache}' ]; then
       rm -f '${authCache}'
       install -o "$(stat -c %u '${authState}/')" \
         -g "$(stat -c %g '${authState}/')" \
@@ -52,7 +53,7 @@ let
   '';
   saveAuthCache = pkgs.writeShellScript "hydroxide-save-auth" ''
     set -eu
-    if [ -s '${authCache}' ]; then
+    if [ -s '${authCache}' ] && [ '${authCache}' -nt '${authSrc}' ]; then
       install -o dlk -g users -m 0600 '${authCache}' '${authSrc}'
     fi
   '';
