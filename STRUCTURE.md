@@ -165,6 +165,8 @@ Project documentation:
   - `observability.nix`: Tests the observability stack modules
   - `shutdown-visibility.nix`: Tests that shutdown-reason units
     write their log line on start
+  - `hydroxide-user.nix`: Tests that hydroxide.service runs as a
+    dynamic user with state dir environment and bind-mounted auth.json
 - `.cursor/rules/`: Cursor AI assistant rules
 
 ## Key Files

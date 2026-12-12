@@ -68,10 +68,16 @@ in
       after = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
-        # TODO: fix the hack of having to use an ordinary user here
-        # With the default user, it fails like:
-        # 454 4.7.0 failed to get auth file path: neither $XDG_CONFIG_HOME nor $HOME are defined
-        User = "dlk";
+        DynamicUser = true;
+        StateDirectory = "hydroxide";
+        Environment = [
+          "HOME=/var/lib/hydroxide"
+          "XDG_CONFIG_HOME=/var/lib/hydroxide"
+        ];
+        BindReadOnlyPaths = [
+          "/home/dlk/.config/hydroxide/auth.json:/var/lib/hydroxide/hydroxide/auth.json"
+        ];
+        ExecStartPre = "+${pkgs.coreutils}/bin/mkdir -p /var/lib/hydroxide/hydroxide";
         ExecStart = "${pkgs.hydroxide}/bin/hydroxide smtp";
         Restart = "always";
         RestartSec = "5";

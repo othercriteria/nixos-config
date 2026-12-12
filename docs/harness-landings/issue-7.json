@@ -1,0 +1,60 @@
+{
+  "job_id": "3ece9f6ce14042478e72024c88e53789",
+  "package_id": "0afb51d71abb591ee5ba78d3de51537b80017a0af8eff1def4b2d66bf119ede1",
+  "snapshot_id": "f8f3c47e7a1ba76036b08b27fd10c18ee4f80adaa26884566805e7295468ab9d",
+  "recipe_id": "apprentice-inkling-iq4nl-32k-dspark2-ub512-128req-v1",
+  "profile": "inkling2-mini-b12966-32k-q8kv-fit1536-dspark2-ub512",
+  "target_files": [
+    {
+      "path": "Inkling-2-Mini-IQ4_NL.gguf",
+      "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4",
+      "size": 17627940768
+    }
+  ],
+  "seed": 12007,
+  "task_ceiling_seconds": 600,
+  "worker_seconds": 94.1919483040001,
+  "dispatch_seconds": 121.43505598599995,
+  "clean_completion": true,
+  "frozen_check_passed": true,
+  "cleanup_verified": true,
+  "original_artifact_sha256": "e2f361d767d52252e6d1b660c8fcb04d48a56d6d050591441d45e8aad5ad969c",
+  "review": {
+    "artifact": "artifact",
+    "artifact_sha256": "e2f361d767d52252e6d1b660c8fcb04d48a56d6d050591441d45e8aad5ad969c",
+    "decision": "accepted_with_repairs",
+    "job_id": "3ece9f6ce14042478e72024c88e53789",
+    "notes": "The diff gives hydroxide DynamicUser, HOME, XDG_CONFIG_HOME, and a read-only bind of the existing auth.json. msmtp and the mail units stay. The VM test asserts DynamicUser=yes, but NixOS writes DynamicUser=true. That assertion is the repair.",
+    "package_id": "0afb51d71abb591ee5ba78d3de51537b80017a0af8eff1def4b2d66bf119ede1",
+    "reviewer": "Outer Maintainer",
+    "verification": "The private checker passed on the sealed candidate and failed on the base because the test file was absent. The diff matches the requested service settings. The Maintainer will correct the boolean spelling and run the VM test before landing."
+  },
+  "application": {
+    "applied": true,
+    "artifact_sha256": "e2f361d767d52252e6d1b660c8fcb04d48a56d6d050591441d45e8aad5ad969c",
+    "job_id": "3ece9f6ce14042478e72024c88e53789",
+    "paths": [
+      {
+        "after_sha256": "d9174a383962f3aaec3079a28005912d54d1e51d601e96f984262557124415ca",
+        "path": "STRUCTURE.md"
+      },
+      {
+        "after_sha256": "023c22e103b56143ab8ec28d6d602e278adb7a058749dd8463af10920bb43832",
+        "path": "flake.nix"
+      },
+      {
+        "after_sha256": "0dfdb72803dbdb8fbebfbdfb41c100bd5c77f15ba1bc1f6d729c99b7fac4dfed",
+        "path": "hosts/skaia/email-alerts.nix"
+      },
+      {
+        "after_sha256": "429d0e9e41eb0f48fde2b98f07360b87500b2c03b9a1034bfed2b9ca04fc8789",
+        "path": "tests/hydroxide-user.nix"
+      }
+    ],
+    "qualification": "Atomic per file, cooperating-writer lock; no automatic rollback of concurrent edits.",
+    "review_sha256": "4e75103c8c9eb6bbed4d0eec3fadcd02eb8e8ab33bb7b3a1e0998c2b2de2ec34",
+    "state": "applied"
+  },
+  "base_commit": "143c253e3f90b57246ebde716bb6effeed4bdef7",
+  "repairs": "The VM test asserted DynamicUser=yes. NixOS writes DynamicUser=true. The Maintainer changed that assertion and combined the repeated systemd keys so statix accepts the test. nix build .#checks.x86_64-linux.hydroxide-user passed."
+}
