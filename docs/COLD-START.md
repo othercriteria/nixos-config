@@ -1938,17 +1938,17 @@ the lab checkout, create the bulk dataset, or download weights.
 Activation does not start a GPU session.
 
 1. Clone `https://github.com/othercriteria/harness-lab` and check out
-   revision `a6c1e01` or a later descendant. On this host the
+   revision `80475d3` or a later descendant. On this host the
    checkout is `/home/dlk/workspace/harness-lab`.
 1. The wrapper exports `LOCAL_HARNESS_ROOT` from `bulkRoot` and
-   `BIG_MODELS_ROOT` from `modelsRoot`. Revision `a6c1e01` honors
-   those paths. The original experiment directory,
-   `/bulk/dlk/local-harness`, still requires mount source
-   `slowdisk/bulk`. This host uses that directory.
-1. The wrapper exports `LOCAL_HARNESS_HOST_PROFILE=skaia` for GPU
-   service management on this workstation. To use an older installed
-   wrapper with a newer Lab checkout, run
-   `LOCAL_HARNESS_HOST_PROFILE=skaia harness-lab-operator`.
+   `BIG_MODELS_ROOT` from `modelsRoot`. Revision `80475d3` honors
+   those paths, as `a6c1e01` did. The original experiment
+   directory, `/bulk/dlk/local-harness`, still requires mount
+   source `slowdisk/bulk`. This host uses that directory.
+1. The wrapper exports `LOCAL_HARNESS_HOST_PROFILE` from
+   `hostProfile`. Revision `80475d3` refuses live GPU dispatch
+   when that variable is unset. This host sets `skaia`. CPU
+   preparation and replay still run without a profile.
 1. Put model weights in the host's `modelsRoot`. This host uses
    `/bulk/dlk/big-local-models`. With that original model store,
    profiles that historically placed weights under the experiment

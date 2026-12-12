@@ -27,17 +27,22 @@ in
         "dedicated"
         "skaia"
       ];
-      description = "Harness Lab operator policy exported as LOCAL_HARNESS_HOST_PROFILE.";
+      description = ''
+        Harness Lab operator policy exported as
+        LOCAL_HARNESS_HOST_PROFILE. Revision 80475d3 refuses live
+        GPU dispatch when this variable is unset.
+      '';
     };
 
     bulkRoot = lib.mkOption {
       type = lib.types.str;
       description = ''
         Experiment, session, and job store. The wrapper exports this
-        as LOCAL_HARNESS_ROOT. Revision a6c1e01 honors that path.
-        The original default, /bulk/dlk/local-harness, still requires
-        the slowdisk/bulk mount. Another absolute directory is
-        accepted when its backing mount can be verified.
+        as LOCAL_HARNESS_ROOT. Revision 80475d3 honors that path,
+        as a6c1e01 did. The original default,
+        /bulk/dlk/local-harness, still requires the slowdisk/bulk
+        mount. Another absolute directory is accepted when its
+        backing mount can be verified.
       '';
     };
 
@@ -46,7 +51,7 @@ in
       description = ''
         Directory containing local model weights and the GPU lock.
         The wrapper exports this as BIG_MODELS_ROOT. Revision
-        a6c1e01 reads weights and the lock from this path.
+        80475d3 reads weights and the lock from this path.
       '';
     };
   };
