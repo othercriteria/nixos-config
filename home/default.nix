@@ -69,6 +69,83 @@
       };
     };
 
+    # General player, and the viewer for checking frames and exports.
+    # uosc is the mouse UI (timeline, menus). It fades until the cursor
+    # is near it. mpris keeps Sway's playerctl media keys working.
+    mpv = {
+      enable = true;
+      scripts = with pkgs.mpvScripts; [
+        uosc
+        mpris
+      ];
+
+      # Upstream "high quality" is just a sharper scaler plus HDR
+      # tone-mapping tweaks. It does not deband, so an export's banding
+      # stays visible.
+      defaultProfiles = [ "high-quality" ];
+
+      config = {
+        hwdec = "auto-safe";
+
+        # uosc draws seek/volume feedback and, with the border off, the
+        # title bar. osc=no skips the built-in controller flashing on
+        # startup before the script loads.
+        osc = false;
+        osd-bar = false;
+        border = false;
+        osd-font = "Berkeley Mono";
+
+        # Stay on the last frame. Audio files opened from Thunar get a
+        # window too. Resume on the next open; Home jumps back to 0.
+        keep-open = true;
+        force-window = true;
+        save-position-on-quit = true;
+
+        # Desktop launches would otherwise drop PNGs on ~/Desktop.
+        # ~/screenshots is where the Print key already saves grim shots.
+        screenshot-format = "png";
+        screenshot-directory = "~/screenshots";
+        screenshot-png-compression = 3;
+        screenshot-template = "%F-%wH.%wM.%wS.%wT";
+
+        sub-auto = "fuzzy";
+        slang = "en,eng";
+      };
+
+      # Frame-step briefly unpauses. uosc's default pause icon treats
+      # that as a real pause and flashes over the frame you are judging.
+      scriptOpts.uosc.pause_indicator = "manual";
+
+      # Same actions as the built-in bindings. The script-binding calls
+      # are what make uosc draw the indicator after osc/osd-bar are off.
+      # Clicks on the timeline and buttons are consumed by uosc and do
+      # not reach these.
+      extraInput = ''
+        SPACE cycle pause; script-binding uosc/decide-pause-indicator
+        p cycle pause; script-binding uosc/decide-pause-indicator
+        MBTN_LEFT cycle pause; script-binding uosc/decide-pause-indicator
+        MBTN_RIGHT script-binding uosc/menu-blurred
+
+        RIGHT seek  5; script-binding uosc/flash-timeline
+        LEFT  seek -5; script-binding uosc/flash-timeline
+        UP    seek  60; script-binding uosc/flash-timeline
+        DOWN  seek -60; script-binding uosc/flash-timeline
+        Shift+RIGHT no-osd seek  1 exact; script-binding uosc/flash-timeline
+        Shift+LEFT  no-osd seek -1 exact; script-binding uosc/flash-timeline
+        Shift+UP    no-osd seek  5 exact; script-binding uosc/flash-timeline
+        Shift+DOWN  no-osd seek -5 exact; script-binding uosc/flash-timeline
+
+        m no-osd cycle mute; script-binding uosc/flash-volume
+        9 no-osd add volume -2; script-binding uosc/flash-volume
+        0 no-osd add volume  2; script-binding uosc/flash-volume
+        WHEEL_UP   add volume  2; script-binding uosc/flash-volume
+        WHEEL_DOWN add volume -2; script-binding uosc/flash-volume
+        [ no-osd multiply speed 1/1.1; script-binding uosc/flash-speed
+        ] no-osd multiply speed 1.1; script-binding uosc/flash-speed
+        BS no-osd set speed 1.0; script-binding uosc/flash-speed
+      '';
+    };
+
     emacs = {
       enable = true;
       extraPackages = epkgs: [ epkgs.nix-mode ];
@@ -230,7 +307,6 @@
     slack
     spotify
     vassal
-    vlc
     wine
     zoom-us
   ];

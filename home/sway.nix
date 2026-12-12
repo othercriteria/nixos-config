@@ -218,6 +218,9 @@ in
 
         # Float uxplay window so it maintains video aspect ratio
         for_window [app_id="uxplay"] floating enable
+
+        # uosc draws mpv's title bar. Sway's would stack on top of it.
+        for_window [app_id="mpv"] border none
       '';
   };
 
