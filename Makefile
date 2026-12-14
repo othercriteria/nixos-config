@@ -22,7 +22,7 @@ ifeq ($(shell test -d "$(TMPDIR)" && echo yes || echo no),no)
   export TMPDIR := /tmp
 endif
 
-.PHONY: help check init-security scan-secrets check-all test test-observability demo rollback list-generations flake-update flake-restore apply-host sync-to-system reveal-secrets conceal init update add-private-assets add-gitops-veil snapshot-gitops check-unbound build-host postgres-package check-unbound-built
+.PHONY: help check init-security scan-secrets check-all test test-observability demo rollback list-generations flake-update flake-restore apply-host sync-to-system reveal-secrets conceal init update add-private-assets add-gitops-veil snapshot-gitops check-unbound build-host postgres-package check-unbound-built prune-branches
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -179,6 +179,17 @@ demo-status: ## Show demo VM status and diagnostics
 rollback: ## Rollback to the previous generation
 	sudo nixos-rebuild switch --rollback
 	@echo "System rolled back to previous generation"
+
+prune-branches: ## Delete local branches already contained in origin/master
+	git fetch --prune origin
+	@current=$$(git branch --show-current); \
+	git for-each-ref --merged origin/master --format '%(refname:short)' refs/heads | \
+	while IFS= read -r branch; do \
+		if [ -z "$$branch" ] || [ "$$branch" = master ] || [ "$$branch" = "$$current" ]; then \
+			continue; \
+		fi; \
+		git branch -d "$$branch" || echo "left $$branch in place"; \
+	done
 
 list-generations: ## List recent system generations
 	sudo nix-env --list-generations --profile /nix/var/nix/profiles/system | tail -n 10

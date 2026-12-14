@@ -166,6 +166,10 @@ GitHub does not run CI on the pull request. Run the checks the
 change needs locally before merging. CI runs after the merge, on
 the push to `master`.
 
+GitHub deletes the topic branch when the pull request merges.
+Delete the local branch after that. `make prune-branches` does
+this for every local branch already contained in `origin/master`.
+
 The pull request template is the acceptance list for switching a
 host. Merging does not apply the configuration.
 

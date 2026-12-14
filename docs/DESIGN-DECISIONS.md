@@ -361,7 +361,11 @@ disabled.
    Pre-commit runs on the commit. `make build-host`, `make test`,
    and `make check-all` are the heavier ones. GitHub will not run
    them on the pull request.
-1. Merge with a merge commit.
+1. Merge with a merge commit. GitHub then deletes the remote
+   topic branch.
+1. Delete the local topic branch. `make prune-branches` does
+   that for every local branch already contained in
+   `origin/master`.
 1. CI runs on the push to `master` that the merge creates.
 
 Merging does not switch a host. The template's acceptance list is
@@ -375,6 +379,7 @@ that cannot be repaired through a pull request.
 
 - ✅ Direct pushes cannot skip the pull request
 - ✅ Topic commits keep their trailers
+- ✅ A merged pull request deletes its remote branch
 - ❌ No review gate, because there is no second maintainer
 - ❌ A broken merge is caught by CI after it is already on `master`
 
@@ -396,6 +401,7 @@ longer need their trailers preserved.
 
 **In config:** branch protection on `master`, repository settings
 `allow_squash_merge` and `allow_rebase_merge` off,
+`delete_branch_on_merge` on, `make prune-branches`,
 `.github/PULL_REQUEST_TEMPLATE.md`.
 
 ---
