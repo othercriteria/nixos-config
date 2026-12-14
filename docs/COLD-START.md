@@ -1935,20 +1935,27 @@ event setup (htpasswd secret, TLS smoke test, round staging) is in
 
 The NixOS module installs `harness-lab-operator`. It does not copy
 the lab checkout, create the bulk dataset, or download weights.
-Activation does not start a GPU session.
+For `skaia` and `dedicated`, the wrapper builds every
+`llama-server` package that checkout's flake exports and keeps a
+gc root under `$LOCAL_HARNESS_ROOT/nix-roots`. That holds the
+b12966 and b13171 backends the registry names. Activation does
+not start a GPU session.
 
 1. Clone `https://github.com/othercriteria/harness-lab` and check out
-   revision `80475d3` or a later descendant. On this host the
+   revision `52d4d35` or a later descendant. On this host the
    checkout is `/home/dlk/workspace/harness-lab`.
 1. The wrapper exports `LOCAL_HARNESS_ROOT` from `bulkRoot` and
-   `BIG_MODELS_ROOT` from `modelsRoot`. Revision `80475d3` honors
-   those paths, as `a6c1e01` did. The original experiment
-   directory, `/bulk/dlk/local-harness`, still requires mount
-   source `slowdisk/bulk`. This host uses that directory.
+   `BIG_MODELS_ROOT` from `modelsRoot`. Revision `52d4d35` honors
+   those paths, as `80475d3` and `a6c1e01` did. The original
+   experiment directory, `/bulk/dlk/local-harness`, still requires
+   mount source `slowdisk/bulk`. This host uses that directory.
 1. The wrapper exports `LOCAL_HARNESS_HOST_PROFILE` from
    `hostProfile`. Revision `80475d3` refuses live GPU dispatch
-   when that variable is unset. This host sets `skaia`. CPU
-   preparation and replay still run without a profile.
+   when that variable is unset, and `52d4d35` still does. This
+   host sets `skaia`. CPU preparation and replay still run
+   without a profile. Selecting `dedicated` also requires
+   Landlock TCP support at ABI 4 or later and seccomp. This
+   host's kernel exposes Landlock ABI 7.
 1. Put model weights in the host's `modelsRoot`. This host uses
    `/bulk/dlk/big-local-models`. With that original model store,
    profiles that historically placed weights under the experiment
@@ -1963,10 +1970,12 @@ Activation does not start a GPU session.
 1. Keep that checkout and its `.venv` in place while registered
    packages refer to them.
 
-A different host selects its own `custom.harnessLab.hostProfile` and sets
-`checkout`, `bulkRoot`, and `modelsRoot` to its own absolute paths. The wrapper
-passes those through. An alternate experiment directory is accepted when its
-backing mount can be verified.
+A different host selects its own `custom.harnessLab.hostProfile`
+and sets `checkout`, `bulkRoot`, and `modelsRoot` to its own
+absolute paths. The wrapper passes those through. `skaia` and
+`dedicated` also realize that checkout's `llama-server` packages.
+An alternate experiment directory is accepted when its backing
+mount can be verified.
 
 ## Hive system disk replacement
 

@@ -109,8 +109,9 @@ in
     # k3s + nginx + docker produce more journal than the 500M default.
     shutdownVisibility.journalMaxSize = "2G";
 
-    # COLD START: The wrapper only exports paths and enters the checkout.
-    # The checkout, bulk dataset, and weight files are prepared by hand.
+    # COLD START: The wrapper exports paths, realizes the checkout's
+    # llama-server flake packages, and enters the checkout. The
+    # checkout, bulk dataset, and weight files are prepared by hand.
     # See docs/COLD-START.md#harness-lab-operator-on-skaia.
     harnessLab = {
       enable = true;
