@@ -24,11 +24,17 @@
 
     containerd.enable = true;
 
-    virtualbox.host = {
+    # Occasional VMs. libvirt/KVM replaces VirtualBox: virsh and
+    # virt-manager, host architecture only.
+    libvirtd = {
       enable = true;
-      enableExtensionPack = true;
+      qemu.package = pkgs.qemu_kvm;
     };
   };
+
+  programs.virt-manager.enable = true;
+
+  users.users.dlk.extraGroups = [ "libvirtd" ];
 
   # Periodic Docker cleanup beyond what `virtualisation.docker.autoPrune`
   # offers (which only runs `docker system prune -f` and won't touch tagged
