@@ -326,7 +326,20 @@ apply-host: ## Apply HOST from the worktree, or from REV (nh os switch)
 		fi; \
 	fi
 	@$(MAKE) sync-to-system REV='$(REV)' APPLY_CONFIRMED=1
-	@if command -v nh >/dev/null 2>&1; then \
+# Sync authenticated sudo. The credential cache (timestamp_timeout,
+# default 5 minutes) expires during a long build, and the activation
+# prompt then dies after passwd_timeout. Refresh that ticket until nh
+# exits so the switch does not ask again.
+	@keepalive_pid=""; \
+	cleanup() { \
+		if [ -n "$$keepalive_pid" ]; then \
+			kill "$$keepalive_pid" 2>/dev/null || true; \
+		fi; \
+	}; \
+	trap cleanup EXIT; \
+	( while sudo -n true >/dev/null 2>&1; do sleep 60; done ) & \
+	keepalive_pid=$$!; \
+	if command -v nh >/dev/null 2>&1; then \
 		nh os switch $(NIXOS_DIR) -H $(HOST); \
 	else \
 		echo "nh is not installed yet; using nixpkgs#nh for this switch."; \

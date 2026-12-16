@@ -127,7 +127,6 @@
     isNormalUser = true;
     extraGroups = [
       "docker"
-      "vboxusers"
       "wheel"
       "networkmanager"
     ];
