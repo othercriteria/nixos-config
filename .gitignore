@@ -47,3 +47,4 @@ secrets/trivia-htpasswd
 secrets/ntfy-veil-alerts-password
 secrets/sops-age.key
 secrets/anthropic-2026-07-13-local-dev
+secrets/zwave-js-keys
