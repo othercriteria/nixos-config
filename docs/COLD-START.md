@@ -1551,6 +1551,52 @@ Prometheus/Grafana, and fail2ban protection against brute-force attacks.
 
 ---
 
+## Home Assistant Z-Wave keys
+
+**Context:** The Yellow runs the Z-Wave JS add-on for the SONOFF
+Dongle-MZG23. The add-on holds the keys for every secure Z-Wave
+device. Those keys live in the add-on configuration on the Yellow.
+`secrets/zwave-js-keys` is the encrypted off-box backup. Nothing in
+Nix copies this file onto a host, and it is not installed under
+`/etc/nixos/secrets/`.
+
+### Restore the keys
+
+1. **Reveal the backup:**
+
+   ```sh
+   make reveal-secrets
+   ```
+
+1. **Paste each key** into the Z-Wave JS add-on configuration on the
+   Yellow, using the same field name:
+
+   - `network_key`
+   - `s0_legacy_key`
+   - `s2_access_control_key`
+   - `s2_authenticated_key`
+   - `s2_unauthenticated_key`
+   - `lr_s2_access_control_key`
+   - `lr_s2_authenticated_key`
+
+   `home_id` in the file identifies the network. It is not a key, and
+   it is not pasted into a key field.
+
+1. **Restart the add-on** and confirm the controller returns with the
+   same home ID.
+
+### Store the keys again after they change
+
+If the add-on generates new keys, replace `secrets/zwave-js-keys`,
+then encrypt the backup:
+
+```sh
+git secret hide
+git add secrets/zwave-js-keys.secret
+```
+
+---
+
 ## Home Assistant SSH access
 
 **Context:** SSH access to the Home Assistant Yellow allows agents (AI

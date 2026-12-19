@@ -159,6 +159,9 @@ Project documentation:
   - `sops-age.key`: age private key for decrypting `gitops-veil/private/*.sops.yaml`
   - `ntfy-veil-alerts-password`: password for the dedicated `veil-alerts`
     ntfy user used by the veil cluster Alertmanager
+  - `zwave-js-keys`: backup of the Z-Wave JS add-on keys from the Home
+    Assistant Yellow. Not deployed by Nix; restore by pasting into the
+    add-on configuration
 - `gitops-veil/`: GitOps manifests for veil cluster (private submodule)
   - `.sops.yaml`: age public key + creation rules for `private/*.sops.yaml`
   - `private/`: in-cluster manifests + SOPS-encrypted Secret manifests
