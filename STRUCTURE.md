@@ -62,8 +62,8 @@ Reusable NixOS modules:
 - `harmonia.nix`: Nix binary cache server (skaia only)
 - `harness-lab.nix`: Operator wrapper for a local harness-lab checkout.
   Paths for the checkout, job store, and model weights are module options.
-  GPU profiles also realize that checkout's llama-server packages and
-  keep gc roots under the experiment store
+  GPU profiles also realize that checkout's flake packages and keep
+  gc roots under the experiment store
 - `hdd-power-mgmt.nix`: Override aggressive APM head-parking on consumer
   HDDs via `hdparm -B`; activated per-host (currently hive only)
 - `host-secrets-manifest.nix`: Per-host secrets allowlist enforced at system
