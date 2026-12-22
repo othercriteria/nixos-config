@@ -70,6 +70,11 @@ jobs:
           nix build .#checks.x86_64-linux.observability \
             --print-build-logs
 
+      - name: Run shutdown-visibility integration test
+        run: |
+          nix build .#checks.x86_64-linux.shutdown-visibility \
+            --print-build-logs
+
   # Summary job for branch protection rules
   ci-success:
     name: CI Success
