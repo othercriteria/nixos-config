@@ -60,6 +60,10 @@ Apply configuration to a host:
 make apply-host HOST=skaia
 ```
 
+The working checkout on each host is `~/workspace/nixos-config`.
+`/etc/nixos` is the tree `apply-host` switches, and it is not a git
+checkout.
+
 The `apply-host` target includes a safety check — if the current hostname
 doesn't match `HOST`, you'll be prompted to confirm before applying. It
 then rsyncs `SYNC_PATHS` onto `/etc/nixos` and runs `nh os switch` there.
@@ -67,7 +71,9 @@ then rsyncs `SYNC_PATHS` onto `/etc/nixos` and runs `nh os switch` there.
 sits on disk, including files git does not track yet. Before the copy,
 the target prints the source commit and whether the working tree is
 dirty. The first switch on a host that does not have `nh` yet pulls it
-with `nix shell nixpkgs#nh`.
+with `nix shell nixpkgs#nh`. `apply-host` enables `nix-command`
+and `flakes` for that switch, so a stock installer does not need
+those features turned on first.
 
 Apply a committed revision without changing the current branch:
 

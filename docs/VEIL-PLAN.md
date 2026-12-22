@@ -29,6 +29,10 @@ validation.
 - GPU support (`meteor-4`): RTX 3080 Ti via OCuLink, NVIDIA driver managed by
   NixOS, nvidia-container-toolkit for k3s containerd runtime. Device plugin
   exposes `nvidia.com/gpu`, DCGM exporter provides Prometheus metrics.
+- `meteor-2` system disk replaced 2026-12-22 with a Samsung 990 PRO 2TB.
+  The other meteors remain 1TB Kingston NVMe. Root on `meteor-2` now
+  has about 1.6 TiB free. That spare capacity is unused for now.
+  Teleport label: `disk=2tb`.
 - cert-manager with home CA (`home-ca` ClusterIssuer) for automatic TLS
 - ArgoCD at `argocd.veil.home.arpa` (TLS via cert-manager)
 - GitOps via private `gitops-veil` repo (Flux reconciles automatically)
@@ -52,6 +56,15 @@ validation.
   GiB usable
 - Failure tolerance: any 2 drives in the erasure set
 - StorageClass: `local-path` per-node PVCs
+- Drive placement after the 2026-12-22 `meteor-2` rebuild:
+  `minio-0` and `minio-3` on `meteor-1`, `minio-1` and `minio-5`
+  on `meteor-2`, `minio-2` and `minio-4` on `meteor-3`.
+  `meteor-4` currently holds no MinIO drive. Losing `meteor-2`
+  takes two drives, the full EC(4,2) parity budget. The extra
+  space on `meteor-2` is not in the MinIO pool: the six 125 GiB
+  drives stay the same size.
+- Drive heal, move, and `local-path` reclaim:
+  [MinIO drive maintenance](runbooks/minio-drive-maintenance.md)
 - AuthN/Z: root credentials via Secret `minio-root` in `object-store` namespace
 - Exposure: Ingress-NGINX at `s3.veil.home.arpa`, `s3-console.veil.home.arpa`
 

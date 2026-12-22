@@ -414,42 +414,67 @@ Context: Bring up the HA k3s cluster (veil) across `meteor-1..4`.
 
 ### Adding a new meteor node
 
+A same-hostname disk replacement is in
+[Meteor disk replacement](runbooks/meteor-disk-replacement.md).
+
 1. Boot from NixOS installer and complete base installation.
 
-1. Clone the config repo and reveal secrets:
+1. Restore the fleet SSH keys and GPG keyring from another meteor
+   before `git pull` over SSH or `make reveal-secrets`. See
+   [Meteor disk replacement](runbooks/meteor-disk-replacement.md)
+   and [GPG key setup](#gpg-key-setup-prerequisite-for-secrets).
+
+1. Put the config checkout at `~/workspace/nixos-config`, matching
+   the other hosts, and reveal secrets:
 
    ```sh
-   sudo git clone https://github.com/othercriteria/nixos-config.git /etc/nixos
-   cd /etc/nixos && sudo git secret reveal
+   mkdir -p ~/workspace
+   git clone https://github.com/othercriteria/nixos-config.git \
+     ~/workspace/nixos-config
+   cd ~/workspace/nixos-config && make reveal-secrets
    ```
 
-   The k3s join token at `/etc/nixos/secrets/veil-k3s-token` is now in place.
+   The k3s join token at `secrets/veil-k3s-token` is now in place.
+   `make apply-host` copies it to `/etc/nixos/secrets/`.
 
-1. Generate a unique hostId and update the host config:
+1. Copy the installer's disk UUIDs into the host hardware config,
+   and generate a unique hostId if this is a new hostname:
 
    ```sh
+   sudo cp /etc/nixos/hardware-configuration.nix \
+     hosts/meteor-N/hardware-configuration.nix
    HOSTID=$(dd if=/dev/urandom bs=4 count=1 2>/dev/null | hexdump -e '1/4 "%08x" "\n"')
-   sudo sed -i "s/FIXME000/$HOSTID/" /etc/nixos/hosts/meteor-N/default.nix
+   sed -i "s/FIXME000/$HOSTID/" hosts/meteor-N/default.nix
    ```
 
 1. Build and switch:
 
    ```sh
-   sudo nixos-rebuild switch --flake /etc/nixos#meteor-N
+   make apply-host HOST=meteor-N
    ```
 
-1. Verify cluster membership:
+   The installer hostname is still `nixos`, so `apply-host` will
+   warn and ask for confirmation. That override is expected.
+   `apply-host` also enables `nix-command` and `flakes` for the
+   first switch.
+
+1. Reboot and unlock LUKS. Then verify cluster membership:
 
    ```sh
    k3s kubectl get nodes -o wide
    k3s kubectl get --raw "/readyz?verbose"
    ```
 
-1. If a stale node appears (e.g., from the installer hostname), delete it:
+1. If k3s started before the reboot, a stale `nixos` Node can
+   remain. Confirm the live `meteor-N` Node is Ready, then remove
+   the stale Node only after making sure that delete will not
+   drop the live etcd member. See
+   [Meteor disk replacement](runbooks/meteor-disk-replacement.md).
 
-   ```sh
-   k3s kubectl delete node nixos
-   ```
+1. Mint and stage a Teleport join token as in
+   [Teleport cluster bootstrap](#teleport-cluster-bootstrap).
+   Copy the token as `dlk`. `sudo scp` logs in as `root`, which
+   the meteors reject, and repeated failures trip fail2ban.
 
 **In config:**
 
@@ -619,6 +644,8 @@ each consumer's cold-start doc carries the exact snippet (see
 
 To rotate the root password, see
 [MinIO root rotation](runbooks/minio-root-rotation.md).
+To heal, move, or reclaim a drive, see
+[MinIO drive maintenance](runbooks/minio-drive-maintenance.md).
 
 **In config:**
 
@@ -867,22 +894,33 @@ The initial admin user and node enrollments require manual steps.
    Re-login with `tsh logout`/`tsh login` to refresh certificates.
 
 1. For each server you want in Teleport (e.g., `skaia`, `meteor-*`), mint a
-   one-time join token and stage it on the host before rebuilding:
+   one-time join token and stage it on the host. Write the token to a
+   file owned by `dlk`, and copy it with plain `scp`. A root-owned
+   mode `600` file cannot be read by `scp`, and `sudo scp` logs in as
+   `root`, which the servers reject:
 
    ```sh
    # Example for meteor-1 (repeat for each host, adjusting names)
-   sudo tctl tokens add --type=node --format=text --ttl=30m \
-     --labels=host=meteor-1 > /etc/nixos/secrets/teleport/meteor-1.token
-
-   sudo chmod 600 /etc/nixos/secrets/teleport/meteor-1.token
-   sudo chown root:root /etc/nixos/secrets/teleport/meteor-1.token
-   scp /etc/nixos/secrets/teleport/meteor-1.token \
-     meteor-1.home.arpa:/etc/nixos/secrets/teleport/meteor-1.token
+   sudo tctl tokens add --type=node --format=text --ttl=1h \
+     --labels=host=meteor-1 > /tmp/meteor-1.token
+   chmod 600 /tmp/meteor-1.token
+   scp /tmp/meteor-1.token meteor-1.home.arpa:/tmp/meteor-1.token
+   rm -f /tmp/meteor-1.token
    ```
 
-   Rebuild the host (`sudo nixos-rebuild switch --flake /etc/nixos#meteor-1`)
-   so `custom.teleportNode.enable = true` starts the `teleport` systemd unit.
-   If the token file is empty or missing, the service starts using cached creds.
+   On the target host:
+
+   ```sh
+   sudo mkdir -p /etc/nixos/secrets/teleport
+   sudo install -m 600 /tmp/meteor-1.token \
+     /etc/nixos/secrets/teleport/meteor-1.token
+   rm -f /tmp/meteor-1.token
+   sudo systemctl restart teleport-node
+   ```
+
+   If the token file is empty or missing, the service starts using
+   cached creds. A fresh disk has no cached identity, so it needs a
+   current token.
 
 1. Verify from the Teleport auth server that the node registered. On `skaia`:
 
@@ -2028,3 +2066,10 @@ mount can be verified.
 Not a from-scratch step. See
 [Hive system disk replacement](runbooks/hive-disk-replacement.md) (NVMe swap
 while keeping data disks and pier).
+
+## Meteor disk replacement
+
+Not a from-scratch step. See
+[Meteor disk replacement](runbooks/meteor-disk-replacement.md) (same
+hostname, new NVMe, cattle rebuild) and
+[MinIO drive maintenance](runbooks/minio-drive-maintenance.md).

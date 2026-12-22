@@ -25,20 +25,20 @@
         "sd_mod"
       ];
       kernelModules = [ ];
-      luks.devices."luks-69402bd9-6444-4300-97c9-caba6e71e270".device =
-        "/dev/disk/by-uuid/69402bd9-6444-4300-97c9-caba6e71e270";
+      luks.devices."luks-de63fb64-9ef0-4d67-938b-35d54de854b1".device =
+        "/dev/disk/by-uuid/de63fb64-9ef0-4d67-938b-35d54de854b1";
     };
     kernelModules = [ "kvm-amd" ];
     extraModulePackages = [ ];
   };
 
   fileSystems."/" = {
-    device = "/dev/disk/by-uuid/57ff01a9-74c5-4167-bacb-f84e3b8f3bf5";
+    device = "/dev/disk/by-uuid/654ba2eb-e4e2-4e45-83de-d6c74ef8afd2";
     fsType = "ext4";
   };
 
   fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/6812-78E3";
+    device = "/dev/disk/by-uuid/9927-AB01";
     fsType = "vfat";
     options = [
       "fmask=0077"

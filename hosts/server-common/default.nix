@@ -206,8 +206,8 @@
     # errors, temperature warnings) to the journal. Journal streams to
     # skaia via netdata-child, so a future Prom/AM rule (or netdata
     # health alert) on `smartd:*` log lines is enough to surface
-    # drives degrading silently. The meteor fleet is uniformly
-    # Kingston OM8 NVMe; SMART attribute coverage is good there.
+    # drives degrading silently. Most meteors still use Kingston
+    # OM8 NVMe; meteor-2 is a Samsung 990 PRO.
     smartd.enable = true;
   };
 
