@@ -1,0 +1,57 @@
+{
+  "job_id": "3a89885c55d54c43a3c47e96b5f8d20e",
+  "package_id": "da51079e011bc48b1e95f25a1ace01dd7c50ea7c9f11a247218e1f6a4396319b",
+  "snapshot_id": "169240840adfcd23e7883155f1b9cacee9d0bc687044cc366b46442e498ceda3",
+  "recipe_id": "apprentice-glimmer15-32k-high-dflash7-v1",
+  "profile": "muse-glimmer-15-int4-b13494-32k-high-dflash7",
+  "target_files": [
+    {
+      "path": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+      "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+      "size": 15686273440
+    }
+  ],
+  "seed": 25022,
+  "task_ceiling_seconds": 300,
+  "worker_seconds": 23.23910678701941,
+  "read_usage": {
+    "direct_reads": 4,
+    "eligible_repeats": 0,
+    "enabled": true,
+    "explicit_rereads": 0,
+    "output_bytes_avoided": 0,
+    "repeats": [],
+    "suppressions": 0
+  },
+  "dispatch_seconds": 39.32819920999464,
+  "clean_completion": true,
+  "frozen_check_passed": true,
+  "cleanup_verified": true,
+  "original_artifact_sha256": "4b7de35cd4602af7a5240969dd714cfcddb4cd9f71ef911c6b685e2e89946ae3",
+  "review": {
+    "artifact": "artifact",
+    "artifact_sha256": "4b7de35cd4602af7a5240969dd714cfcddb4cd9f71ef911c6b685e2e89946ae3",
+    "decision": "accepted",
+    "job_id": "3a89885c55d54c43a3c47e96b5f8d20e",
+    "notes": "The diff adds one Integration Tests step that builds .#checks.x86_64-linux.shutdown-visibility next to the existing observability build. The kvm runner, push-to-master trigger, and ci-success dependency on the test job remain. No other file changes.",
+    "package_id": "da51079e011bc48b1e95f25a1ace01dd7c50ea7c9f11a247218e1f6a4396319b",
+    "reviewer": "Outer Maintainer",
+    "verification": "The private checker fails on the base because shutdown-visibility is absent, and the sealed candidate passed that checker in the independent evaluator. A Maintainer replay of the same checker on the staged candidate also passed. The diff matches the requested CI edit."
+  },
+  "application": {
+    "applied": true,
+    "artifact_sha256": "4b7de35cd4602af7a5240969dd714cfcddb4cd9f71ef911c6b685e2e89946ae3",
+    "job_id": "3a89885c55d54c43a3c47e96b5f8d20e",
+    "paths": [
+      {
+        "after_sha256": "32685ef00a9e5d6c2e3da19c559f6aa08b4929e21b171e68b529b489a32d297c",
+        "path": ".github/workflows/ci.yml"
+      }
+    ],
+    "qualification": "Atomic per file, cooperating-writer lock; no automatic rollback of concurrent edits.",
+    "review_sha256": "7dafbe2a619ad61fd7f99e5938467d984ccde0f9aa0e3164978268375f0e49bb",
+    "state": "applied"
+  },
+  "base_commit": "6597c753c26989a411407b3e1991aec7f99da217",
+  "repairs": "none"
+}
