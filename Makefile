@@ -14,6 +14,11 @@ SYNC_PATHS := \
   private-assets/fonts \
   secrets
 
+# Stock NixOS installers leave nix-command and flakes disabled.
+# apply-host, build-host, and the other flake targets need both.
+# Host configs enable the same features after the first switch.
+export NIX_CONFIG := experimental-features = nix-command flakes
+
 # Default Target
 .DEFAULT_GOAL := help
 

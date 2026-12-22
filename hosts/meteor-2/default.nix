@@ -25,6 +25,7 @@
       labels = {
         role = "k3s-server";
         site = "residence-1";
+        disk = "2tb";
       };
     };
 

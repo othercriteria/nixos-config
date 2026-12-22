@@ -139,8 +139,12 @@ Project documentation:
   - `sops-workflow.md`: Encrypt/edit/rotate SOPS-encrypted Secrets in
     `gitops-veil/private/`
   - `minio-root-rotation.md`: Rotate MinIO root credentials on veil
+  - `minio-drive-maintenance.md`: Heal, move, or reclaim a veil
+    MinIO `local-path` drive
   - `hive-disk-replacement.md`: Replace hive system NVMe while keeping
     data disks and pier
+  - `meteor-disk-replacement.md`: Replace a meteor NVMe and rebuild
+    the same hostname as cattle
   - `k8s-gpu-runtime.md`: Check that k3s loaded the NVIDIA containerd
     runtime and that a pod can see the GPU
   - `trivia-setup.md`: Prepare trivia.valueof.info for a drip-release
