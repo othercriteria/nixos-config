@@ -110,8 +110,8 @@ in
     shutdownVisibility.journalMaxSize = "2G";
 
     # COLD START: The wrapper exports paths, realizes the checkout's
-    # llama-server flake packages, and enters the checkout. The
-    # checkout, bulk dataset, and weight files are prepared by hand.
+    # flake packages, and enters the checkout. The checkout, bulk
+    # dataset, and weight files are prepared by hand.
     # See docs/COLD-START.md#harness-lab-operator-on-skaia.
     harnessLab = {
       enable = true;
