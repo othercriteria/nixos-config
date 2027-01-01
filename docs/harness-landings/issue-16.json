@@ -1,0 +1,57 @@
+{
+  "job_id": "e88eedb904474507ba242ec59eaaa481",
+  "package_id": "4b4a2bb8176a617d010febbb51b5b5f673dd6c96ecdfa7ff62305d6cbfb8fbe7",
+  "snapshot_id": "0a29e1d4e6c9c6182f179f77ba12d4c1c18be1030defbc2b0c63cd766a9ff38a",
+  "recipe_id": "apprentice-glimmer15-32k-high-dflash7-v1",
+  "profile": "muse-glimmer-15-int4-b13494-32k-high-dflash7",
+  "target_files": [
+    {
+      "path": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+      "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+      "size": 15686273440
+    }
+  ],
+  "seed": 16016,
+  "task_ceiling_seconds": 600,
+  "worker_seconds": 131.1389882429503,
+  "read_usage": {
+    "direct_reads": 3,
+    "eligible_repeats": 0,
+    "enabled": true,
+    "explicit_rereads": 1,
+    "output_bytes_avoided": 0,
+    "repeats": [],
+    "suppressions": 0
+  },
+  "dispatch_seconds": 140.09532105596736,
+  "clean_completion": true,
+  "frozen_check_passed": true,
+  "cleanup_verified": true,
+  "original_artifact_sha256": "c6a09ffba194690ffa93528bb5bd6cd92af74a9497ecdb1c4ce8203441f1cbb5",
+  "review": {
+    "artifact": "reviewed-artifact",
+    "artifact_sha256": "d3ee5f5d7aa4fce843ff4437fac7b5ab90194fd3a2f92e1a69f0c907a52e7d6e",
+    "decision": "accepted_with_repairs",
+    "job_id": "e88eedb904474507ba242ec59eaaa481",
+    "notes": "Worker distinguished boot from switch with a persistent boot_id and gated the shutdown preStop on systemd shutdown signals. The submitted boot script treated an absent stored boot_id as a real boot. This host has no stored id, so the deploying switch would still have sent just booted. The Maintainer kept the Worker design and treated an absent id as a switch when the manager is already running and uptime is at least ten minutes.",
+    "package_id": "4b4a2bb8176a617d010febbb51b5b5f673dd6c96ecdfa7ff62305d6cbfb8fbe7",
+    "reviewer": "Outer Maintainer",
+    "verification": "The private checker fails on the base because a switch is not reported and boot/shutdown sends are unconditional. A naive candidate that only added the word switch still failed. The sealed Worker candidate passed the checker, and the repaired tree passed a Maintainer replay. nixfmt and nix-instantiate --parse accepted the repaired file. Live skaia is running, shutdown.target is inactive, and a dry run of the repaired first-start rule would send configuration switched. Live activation was not performed."
+  },
+  "application": {
+    "applied": true,
+    "artifact_sha256": "d3ee5f5d7aa4fce843ff4437fac7b5ab90194fd3a2f92e1a69f0c907a52e7d6e",
+    "job_id": "e88eedb904474507ba242ec59eaaa481",
+    "paths": [
+      {
+        "after_sha256": "e864f03fbee2f997fa3a3852dd20f384545221031ecaddd21b5f9ff2cdf467c3",
+        "path": "hosts/skaia/email-alerts.nix"
+      }
+    ],
+    "qualification": "Atomic per file, cooperating-writer lock; no automatic rollback of concurrent edits.",
+    "review_sha256": "cc2f92bfda93aa79917ce7b320cbb105bf1275ef74a19b24425536aa78c61af4",
+    "state": "applied"
+  },
+  "base_commit": "fa2050f5fea8008ab9943d23a8d1be1f9d50e894",
+  "repairs": "absent stored boot_id on an already running host is reported as a switch"
+}
