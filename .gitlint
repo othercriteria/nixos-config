@@ -1,0 +1,7 @@
+[general]
+regex-style-search=true
+
+[ignore-body-lines]
+# Credit trailers cannot wrap: Model-Author identities and
+# Delegate-Package hashes already exceed 80 characters.
+regex=^(Model-Author|Delegate-(Job|Package|Recipe|Review|Completion|Repairs)):
